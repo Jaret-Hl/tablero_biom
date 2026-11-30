@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Árbol de biométricos</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tablero de evaluación operativo, sobrio y preciso
+   IDEA: plano de despliegue de checadores — plaza → tenant → centro, con propuesta editable
+   PICTURE: contadores de los tres checadores arriba; árbol por plaza, ficha editable por tenant, cruce por cliente
+   COLOUR and TYPE: tinta #10223a; rojo biométrico, violeta tablet, azul móvil, gris ya cuenta, naranja pendiente. Outfit + Inter
+   LAYOUT: encabezado, contadores, pestañas de vista; cada vista a todo ancho; barra de guardado fija abajo */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#0b1726);--card:light-dark(#fff,#13233a);--ink:light-dark(#10223a,#e8eef6);--mut:light-dark(#66758a,#9fb0c4);--hair:light-dark(#dfe3ea,#24364f);--line:light-dark(#b7c0cc,#3b4d66);--soft:light-dark(#eef2f7,#1a2e4a);
+--bio:light-dark(#0b3a8c,#5b8def);--tab:#7d5fff;--geo:#2e86c1;--ya:#8a96a3;--pen:#e67e22;--warn:#d4a017}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:70px}
+.band{padding:clamp(20px,3vw,34px) max(4vw,16px) 0;max-width:1320px;margin:auto}
+h1{font:600 clamp(26px,3.4vw,38px)/1.08 Outfit,sans-serif;margin:0 0 6px;text-wrap:balance}
+h2{font:600 20px/1.2 Outfit,sans-serif;margin:0}
+.sub{color:var(--mut);margin:0 0 18px;max-width:76ch}
+.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cc{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:14px 16px;border-top:4px solid var(--c)}
+.cc .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.cc b{display:block;font:600 clamp(30px,4vw,40px)/1.05 Outfit,sans-serif;margin:6px 0 2px}
+.cc span{color:var(--mut);font-size:13px}
+.scope{font-size:14px;color:var(--mut);margin:0 0 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.scope b{color:var(--ink)}.scope button,.rst{font:600 12.5px Inter,sans-serif;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--hair);background:var(--card);color:var(--ink);cursor:pointer}
+.cc .rep{display:block;font-size:12px;margin-top:4px;opacity:.85}
+.rule{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13px;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:8px 14px;margin-top:10px}.rule>b{color:var(--ink)}.rule span b{color:var(--ink)}
+.why{display:block;color:var(--mut);font-size:12px;font-weight:400;margin-top:2px}.rst{min-height:26px;padding:0 10px;margin-left:4px}
+.brand{display:flex;gap:16px;align-items:center;margin-bottom:8px}.brand img{border-radius:12px;flex:none;box-shadow:0 4px 14px #0b3a5a33}.bl{font:600 13px Inter,sans-serif;color:var(--mut)}
+.csel{min-height:36px;font-size:13px;min-width:130px}.ckw{display:flex;gap:4px;align-items:center}
+.shr{color:#0f8a7e;font-size:12.5px}.chip.shr{background:#0f8a7e1f}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 150px 170px 90px;gap:10px;align-items:end}.drow label{font-size:11px;color:var(--mut)}.drow select,.drow input{margin-top:2px;min-height:36px;font-size:13px}
+.dtx{color:var(--ink);font-size:13px}
+tr.det td{padding:8px 10px 8px 28px}
+.mp{font-size:12px;color:var(--geo);font-weight:600;white-space:nowrap}
+.sum2 tr.tot td{font-weight:700;background:var(--soft)}
+@media(max-width:700px){.drow{grid-template-columns:1fr 1fr}.drow .dtx{grid-column:1/-1}.brand img{width:48px;height:55px}}
+.clist{max-height:calc(100vh - 160px);overflow-y:auto;padding-right:4px}.clist button i{width:auto;min-width:30px;padding:0 6px;border-radius:13px;font-size:12px}.dl{color:var(--tab);font-size:11px}
+.bulk{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;padding:12px 0 0;font-size:13px;color:var(--mut)}.bulk label{display:flex;flex-direction:column;gap:2px;font-size:11px}.bulk select{min-height:38px;font-size:13px;min-width:170px}.bulk .shr{flex-basis:100%}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mut);font-size:13px;margin:10px 0 0}
+.views{display:flex;gap:6px;margin:24px 0 0;border-bottom:3px solid #15447f;flex-wrap:wrap;padding-left:4px}
+.views button{font:600 13.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;min-height:34px;padding:0 18px;border:1px solid #1c738a55;border-bottom:0;border-radius:9px 9px 0 0;background:light-dark(#e3f0f3,#12313f);color:light-dark(#15447f,#9fd3df);cursor:pointer;position:relative;top:2px;display:flex;align-items:center;gap:8px}
+.views button:hover{background:light-dark(#cfe6ec,#174256)}
+.views button[aria-selected=true]{background:#15447f;color:#fff;border-color:#15447f;top:0;min-height:36px}
+.views button .tn{font:600 11px Inter,sans-serif;letter-spacing:0;min-width:22px;height:20px;padding:0 6px;border-radius:10px;display:inline-grid;place-items:center;background:#1c738a22;color:inherit}
+.views button[aria-selected=true] .tn{background:#ffffff33;color:inherit}
+@media(max-width:600px){.views{gap:4px}.views button{padding:0 10px;font-size:11.5px;min-height:32px}.views button[aria-selected=true]{min-height:34px}}
+.pills{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 6px}
+.pills button{font:500 14px Inter,sans-serif;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--hair);background:var(--card);color:var(--ink);cursor:pointer;text-align:left;line-height:1.2}
+.pills button small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.pills button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pills button[aria-selected=true] small{color:inherit;opacity:.75}
+button:focus-visible,select:focus-visible,input:focus-visible,.nd:focus-visible,tr:focus-visible{outline:3px solid var(--geo);outline-offset:2px}
+.wrap{overflow-x:auto;max-width:1320px;margin:auto;padding:8px max(4vw,16px) 30px}
+.view{display:none}.view.on{display:block}
+svg text{font-family:Inter,sans-serif}
+.lk{fill:none;stroke:var(--line);stroke-width:1.1}
+.nd{cursor:pointer;outline:none}.leaf:hover rect.bg{fill:var(--soft)}
+.ic{display:inline-block;vertical-align:-3px;flex:none}
+.ub{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.ub.OTRA{background:#2e86c122;color:var(--geo)}.ub.MIX{background:#7d5fff22;color:var(--tab)}.ub.FIJO{background:#10223a14;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);padding:4px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+/* tenant */
+.tgrid{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px;padding-top:14px}
+.tlist{display:flex;flex-direction:column;gap:6px}
+.tlist button{display:grid;grid-template-columns:28px 1fr;gap:1px 8px;align-items:center;text-align:left;min-height:52px;padding:8px 12px;border-radius:10px;border:1px solid var(--hair);background:var(--card);color:var(--ink);cursor:pointer;font:500 13.5px/1.25 Inter,sans-serif}
+.tlist button i{font-style:normal;font:600 13px Outfit,sans-serif;width:26px;height:26px;border-radius:13px;display:grid;place-items:center;background:var(--soft);grid-row:span 3;align-self:start}
+.tlist button small{color:var(--mut);font-size:11.5px;grid-column:2}
+
+.tlist button[aria-selected=true]{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.tlist button[aria-selected=true] i{background:var(--ink);color:var(--bg)}
+.tlist button:disabled{opacity:.5;cursor:default}
+.thead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:end;padding-bottom:10px;border-bottom:1px solid var(--hair)}
+.thead small{color:var(--mut);display:block;font-size:13px}
+.mini{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.mini b{color:var(--ink);font-size:15px}
+.pl{font:600 13px Inter,sans-serif;color:var(--mut);margin:16px 0 6px;text-transform:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 128px 168px 80px 54px 22px;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--hair);margin-bottom:6px}
+.row.chg{border-color:var(--tab);box-shadow:inset 3px 0 0 var(--tab)}
+.row .n{font-weight:600;font-size:14px;line-height:1.25}
+.row .n small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.row .h{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.row label{font-size:11px;color:var(--mut);display:block}
+select,input[type=number],input[type=search]{font:16px Inter,sans-serif;min-height:40px;width:100%;padding:0 10px;border-radius:8px;border:1px solid var(--hair);background:var(--card);color:var(--ink)}
+select{font-size:14px}input[type=number]{font-size:15px;text-align:right}
+input:disabled{opacity:.45}
+.w{color:var(--warn);font-weight:700;cursor:help;text-align:center}
+.rh{display:grid;grid-template-columns:minmax(0,1fr) 128px 168px 80px 54px 22px;gap:10px;padding:0 10px 4px;font-size:11.5px;color:var(--mut)}
+.rh span:nth-child(5){text-align:right}
+/* cliente */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0 10px}
+.tools input{max-width:340px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:12px;overflow:hidden}
+th{font-size:12px;font-weight:600;color:var(--mut);text-align:left;padding:10px;border-bottom:1px solid var(--hair);background:var(--card)}
+td{padding:9px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.cl{cursor:pointer}tr.cl:hover{background:var(--soft)}
+tr.det td{background:var(--soft);font-size:13px;color:var(--mut);padding:6px 10px 6px 28px}
+.chip{display:inline-block;font:600 11.5px Inter,sans-serif;padding:1px 7px;border-radius:9px;background:var(--soft);margin:1px 3px 1px 0;white-space:nowrap}
+.cnum{font:600 16px Outfit,sans-serif}
+/* ficha y guardado */
+#ficha{position:fixed;right:16px;bottom:80px;width:min(380px,calc(100% - 32px));background:var(--card);border:1px solid var(--hair);border-radius:14px;box-shadow:0 12px 40px #0003;padding:16px 18px;display:none;z-index:6}
+#ficha h3{font:600 17px/1.25 Outfit,sans-serif;margin:0 36px 10px 0}
+#ficha dl{display:grid;grid-template-columns:7.5em 1fr;gap:4px 10px;margin:0 0 12px;font-size:13.5px}
+#ficha dt{color:var(--mut)}#ficha dd{margin:0}
+#ficha a{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:21px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:14px}
+#x{position:absolute;top:8px;right:8px;min-height:36px;min-width:36px;border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--hair);padding:10px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:5}
+#bar .msg{flex:1;color:var(--mut);font-size:13.5px}
+#bar button{font:600 14px Inter,sans-serif;min-height:42px;padding:0 16px;border-radius:21px;border:1px solid var(--hair);background:var(--card);color:var(--ink);cursor:pointer}
+#bar button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#bar button:disabled{opacity:.4;cursor:default}
+@media(max-width:860px){.tgrid{grid-template-columns:1fr}.tlist{flex-direction:row;overflow-x:auto;padding-bottom:4px}.tlist button{min-width:220px}}
+@media(max-width:700px){.cnt{grid-template-columns:1fr}.rh{display:none}.row{grid-template-columns:1fr 1fr;}.row .n{grid-column:1/-1}.row .h{text-align:left}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style></head><body>
+<header class="band">
+<div class="brand"><img src="data:image/jpeg;base64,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" alt="Grupo C&amp;H" width="64" height="73"><div><span class="bl">Grupo C&amp;H</span><h1>Proyecto de checadores</h1></div></div>
+<div class="scope" id="scope"></div><div class="cnt" id="cnt"></div>
+<div class="meta" id="meta"></div>
+<div class="views" role="tablist" id="views">
+<button role="tab" data-v="plaza" aria-selected="true">Por plaza</button>
+<button role="tab" data-v="tenant" aria-selected="false">Por razón social (tenant)</button>
+<button role="tab" data-v="cliente" aria-selected="false">Por cliente</button>
+<button role="tab" data-v="disp" aria-selected="false">Checadores a instalar</button>
+</div>
+</header>
+<section class="view on" id="v-plaza">
+<div class="band" style="padding-top:0"><div class="pills" role="tablist" id="plazas"></div><div class="legend" id="leg"></div></div>
+<div class="wrap"><svg id="t" role="img" aria-label="Árbol plaza, tenant, centro"></svg></div>
+</section>
+<section class="view" id="v-tenant"><div class="band" style="padding-top:0"><div class="tgrid"><nav class="tlist" id="tlist" aria-label="Tenants"></nav><div id="tpanel"></div></div></div></section>
+<section class="view" id="v-cliente"><div class="band" style="padding-top:0">
+<div class="tools"><input type="search" id="cq" placeholder="Buscar cliente o ciudad"><select id="cf" style="max-width:260px"><option value="">Todos los clientes</option><option value="multi">En 2 o más razones sociales</option><option value="OTRA">Con personal en otra ubicación</option><option value="MIX">Con personal mixto</option><option value="d">Cambia vs reporte</option><option value="w">Con alerta</option><option value="sh">Comparte domicilio con otros clientes</option></select></div>
+<div class="tgrid" style="padding-top:4px"><nav class="tlist clist" id="clist" aria-label="Clientes"></nav><div id="cpanel"></div></div>
+</div></section>
+<section class="view" id="v-disp"><div class="band" style="padding-top:0">
+<p class="sub" style="margin:14px 0 10px">Un equipo por domicilio: aquí se juntan los centros de distintos clientes y razones sociales que comparten dirección, para colocar solo los equipos necesarios. Toca un equipo para ver a quién cubre.</p>
+<div style="overflow-x:auto"><table class="stack sum2" id="dsum"></table></div>
+<div class="tools"><select id="dp" style="max-width:220px" aria-label="Plaza"></select><select id="dk" style="max-width:220px" aria-label="Tipo"><option value="">Biométricos y kioscos</option><option value="BIO">Solo biométricos</option><option value="TAB">Solo kioscos</option></select></div>
+<div style="overflow-x:auto;padding-bottom:30px"><table class="stack" id="dtab"><thead><tr><th>Equipo</th><th>Tipo</th><th class="num">Cantidad</th><th>Plaza · ciudad</th><th>Domicilio</th><th class="num">Clientes</th><th>Tenants</th><th class="num">HC</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+<aside id="ficha" role="dialog" aria-label="Ficha del centro"><button id="x" aria-label="Cerrar">✕</button><div id="fc"></div></aside>
+<div id="bar"><div class="msg" id="msg">Sin cambios.</div><button id="exp">Exportar CSV</button><button id="xls">Exportar Excel</button><button id="dis" disabled>Descartar</button><button id="sav" class="pri" disabled>Guardar cambios</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL = 'https://mgvauqxnyduqwjrunhtd.supabase.co';
+const SB_KEY = 'sb_publishable_BDO4PaT-L9dTUGVDNlu2qQ_dwZpeeqJ';
+const sb = supabase.createClient(SB_URL, SB_KEY);
+function startBoard(D, SAVED, ME) {
+let PEND = {};
+const TEN = D.tenants, BASE = D.rows;
+const TY = {BIO: {l: 'Biométrico', c: 'var(--bio)', u: 'equipos'}, TAB: {l: 'Tablet (kiosco)', c: 'var(--tab)', u: 'equipos'}, MOV: {l: 'Móvil (geolocalización)', c: 'var(--geo)', u: 'usuarios'}, YA: {l: 'Ya cuenta', c: 'var(--ya)', u: ''}, PEN: {l: 'Pendiente', c: 'var(--pen)', u: ''}};
+const UB = {FIJO: 'Fijo en sede', OTRA: 'Otra ubicación', MIX: 'Mixto', SD: 'Sin dato'};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('es-MX');
+const tc = s => String(s || '').toLowerCase().replace(/(^|[\s,(\-/])([a-záéíóúñ])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Del|La|Las|Los|Y|En|E)\b/g, w => w.toLowerCase()).replace(/^./, c => c.toUpperCase());
+const cli = c => tc(String(c).replace(/,?\s+(S\.?\s*A\.?\s*(DE\s+C\.?V\.?)?|S\s+DE\s+RL(\s+DE\s+CV)?|S\s*C|SOFOM\s+ENR|INC)(\s+SOFOM\s+ENR)?\s*$/i, ''));
+const cityFix = {'AGUSCALIENTES': 'Aguascalientes', 'EDO-MEX': 'Edo. Méx.', 'EDO. MEX-': 'Edo. Méx.', 'LEON, GTO': 'León, Gto.', 'GUADALUPE, MTY': 'Guadalupe, NL', 'MTY': 'Monterrey', 'SLP': 'San Luis Potosí', 'QUERETARO': 'Querétaro', 'EL MARQUES': 'El Marqués', 'CANCUN': 'Cancún', 'LAZARO CARDENAS': 'Lázaro Cárdenas', 'DEL CUAUHTEMOC': 'CDMX', 'EN TODOS LOS ESTADOS': 'Varios estados', 'BAJA CALIFORNIA, ACAPULCO, MORELOS, CDMX': 'Varios estados', 'QRO,CDMX, EDOMEX, TOLUCA': 'Varios estados', 'CDMX': 'CDMX', 'CDMX-QRO': 'CDMX / Qro.'};
+const city = r => { if (r.ci === 'MORELIA Y ATITALAQUIA') return /Morelia/i.test(r.d) ? 'Morelia' : 'Atitalaquia, Hgo.'; if (r.ci in cityFix) return cityFix[r.ci]; return r.ci === r.ci.toUpperCase() ? tc(r.ci) : r.ci; };
+const cat = a => tc(String(a || '').replace(/[.,]+$/, '')) || '—';
+const PN = {'QUERETARO': 'Querétaro', 'EDO MEX': 'Edo. Méx.', 'CDMX': 'CDMX'};
+const pn = p => PN[p] || tc(p);
+const tname = t => t < 0 ? 'Sin tenant' : TEN[t].name;
+const tsub = t => t < 0 ? 'Sin empresa patrón en origen' : `Tenant ${TEN[t].n} · ${TEN[t].id}`;
+
+const RULE = 10;
+const ed = id => (id in PEND ? PEND[id] : SAVED[id]) || {};
+let EFF = [];
+function compute() {
+  const rs = BASE.map(b => { const s = ed(b.id); return Object.assign({}, b, {ub: s.ub || b.ub, ov: 'k' in s ? {k: s.k, q: s.q} : null}); });
+  const dom = new Map();
+  for (const r of rs) { if (!dom.has(r.dk)) dom.set(r.dk, []); dom.get(r.dk).push(r); }
+  for (const a of dom.values()) {
+    const site = a.filter(r => r.ub !== 'OTRA' && r.k !== 'YA' && !r.dk.startsWith('X'));
+    const hc = site.reduce((x, r) => x + r.h, 0), ts = new Set(site.map(r => r.t)).size, typ = hc > RULE ? 'BIO' : 'TAB';
+    let first = true;
+    for (const r of a) {
+      r.dhc = hc; r.dts = ts;
+      if (r.k === 'YA') { r.rk = 'YA'; r.rq = 0; r.why = 'Ya cuenta con checador según el reporte: se respeta'; }
+      else if (r.dk.startsWith('X')) { r.rk = 'PEN'; r.rq = 0; r.why = 'Sin domicilio en el reporte: no se puede aplicar la regla'; }
+      else if (r.ub === 'OTRA') { r.rk = 'MOV'; r.rq = r.h; r.why = 'Personal en otra ubicación → móvil (geolocalización)'; }
+      else { r.rk = typ; r.rq = first ? 1 : 0; first = false; r.why = `Domicilio con ${hc} colaboradores en sede${ts > 1 ? ' de ' + ts + ' razones sociales' : ''}: ${hc > RULE ? 'más de 10 → biométrico' : '10 o menos → kiosco (tablet)'}`; }
+    }
+    for (const r of a) { if (r.ov) { r.k = r.ov.k; r.q = r.ov.q; } else { r.k = r.rk; r.q = r.rq; } }
+    const seen = {}; for (const r of a) if (r.ov && r.q > 0) seen[r.k] = 1;
+    if (!a[0].dk.startsWith('X')) for (const r of a) if (!r.ov && (r.k === 'BIO' || r.k === 'TAB')) { r.q = seen[r.k] ? 0 : 1; seen[r.k] = 1; }
+  }
+  EFF = rs; return rs;
+}
+const cur = r => EFF[r.id];
+const rows = () => EFF;
+const warn = r => r.ov && r.k !== r.rk ? 'Ajuste manual distinto a la regla' : (r.ub === 'SD' && r.k !== 'YA' ? 'Sin categoría del colaborador: confirmar si está fijo en sede' : '');
+const changed = r => !!r.ov || r.ub !== BASE[r.id].ub;
+const diffRep = r => r.k !== BASE[r.id].k;
+
+const icon = (k, x = 0, y = 0) => {
+  const c = TY[k].c;
+  if (k === 'BIO') return `<g transform="translate(${x},${y})" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M-5 3a5 5 0 0 1 10 0"/><path d="M-3 5a3 3 0 0 1 6 0v1"/><path d="M-7 1a7 7 0 0 1 14 0"/><path d="M0 4v3"/></g>`;
+  if (k === 'TAB') return `<g transform="translate(${x},${y})"><rect x="-7" y="-5.5" width="14" height="11" rx="2" fill="${c}"/><rect x="-5" y="-3.5" width="10" height="7" rx="1" fill="var(--card)"/></g>`;
+  if (k === 'MOV') return `<g transform="translate(${x},${y})"><path d="M0 7C-4 2-5 0-5-2a5 5 0 0 1 10 0c0 2-1 4-5 9z" fill="${c}"/><circle cy="-2" r="1.8" fill="var(--card)"/></g>`;
+  if (k === 'YA') return `<g transform="translate(${x},${y})"><circle r="6" fill="${c}"/><path d="M-3 0l2 2 4-4" stroke="#fff" stroke-width="1.6" fill="none"/></g>`;
+  return `<g transform="translate(${x},${y})"><circle r="5.5" fill="none" stroke="${c}" stroke-width="1.6"/><circle r="1.6" fill="${c}"/></g>`;
+};
+const ih = (k, s = 18) => `<svg class="ic" width="${s}" height="${s}" viewBox="-8 -8 16 16" aria-hidden="true">${icon(k)}</svg>`;
+
+/* ---------- contadores ---------- */
+let ALL = false, selC = null;
+function scope() {
+  const rs = rows();
+  if (ALL) return {rs, l: 'Total general'};
+  if (view === 'plaza') return {rs: rs.filter(r => r.p === cp), l: 'Plaza ' + pn(cp)};
+  if (view === 'tenant') return {rs: rs.filter(r => r.t === ct), l: (ct < 0 ? '' : 'Tenant ' + TEN[ct].n + ' · ') + tname(ct)};
+  if (view === 'disp') { const fp = document.getElementById('dp').value; return {rs: fp ? rs.filter(r => r.p === fp) : rs, l: fp ? 'Plaza ' + pn(fp) : 'Todas las plazas'}; }
+  if (selC && rs.some(r => r.ck === selC)) return {rs: rs.filter(r => r.ck === selC), l: 'Cliente ' + cli(rs.find(r => r.ck === selC).c)};
+  const f = clientList().flatMap(c => c.rs); return {rs: f, l: f.length === rs.length ? 'Todos los clientes' : 'Clientes filtrados (' + new Set(f.map(r => r.ck)).size + ')'};
+}
+function counters() {
+  const {rs, l} = scope(), all = rows();
+  const dev = k => { const ds = new Set(rs.filter(r => r.k === k).map(r => r.dk)); return all.filter(r => r.k === k && ds.has(r.dk)).reduce((x, r) => x + (+r.q || 0), 0); };
+  const s = k => { const a = rs.filter(r => r.k === k); return {q: k === 'MOV' ? a.reduce((x, r) => x + (+r.q || 0), 0) : dev(k), d: new Set(a.map(r => r.dk)).size, hc: a.reduce((x, r) => x + r.h, 0), c: a.length}; };
+  const rep = k => rs.filter(r => BASE[r.id].k === k).reduce((x, r) => x + (+BASE[r.id].q || 0), 0);
+  const b = s('BIO'), t = s('TAB'), m = s('MOV'), y = s('YA'), p = s('PEN');
+  document.getElementById('scope').innerHTML = `Contadores de: <b>${esc(l)}</b>${ALL ? ' <button id="sc">Ver la selección</button>' : ' <button id="sc">Ver total general</button>'}`;
+  document.getElementById('cnt').innerHTML = [['BIO', b, 'equipos', `${pl(b.d, 'domicilio')} · ${pl(b.c, 'centro')} · ${fmt(b.hc)} HC`, 'BIO'], ['TAB', t, 'kioscos', `${pl(t.d, 'domicilio')} · ${pl(t.c, 'centro')} · ${fmt(t.hc)} HC`, 'TAB'], ['MOV', m, 'usuarios', `${pl(m.c, 'centro')} · ${fmt(m.hc)} HC`, 'MOV']]
+    .map(([k, v, u, d]) => `<div class="cc" style="--c:${TY[k].c}"><div class="t">${ih(k)}${TY[k].l}</div><b>${fmt(v.q)}</b><span>${u} · ${d}</span><span class="rep">Reporte original: ${fmt(rep(k))}</span></div>`).join('');
+  const w = rs.filter(warn).length, dr = rs.filter(diffRep).length;
+  document.getElementById('meta').innerHTML = `<span>${ih('YA', 14)} Ya cuentan: ${pl(y.c, 'centro')} · ${fmt(y.hc)} HC</span>${p.c ? `<span>${ih('PEN', 14)} Pendiente: ${pl(p.c, 'centro')} · ${fmt(p.hc)} HC</span>` : ''}<span>${pl(rs.length, 'centro')} · ${fmt(rs.reduce((x, r) => x + r.h, 0))} HC</span><span>Δ ${dr} cambian vs reporte</span>${w ? `<span style="color:var(--warn)">⚠ ${w} con alerta</span>` : ''}`;
+  document.getElementById('sc').onclick = () => { ALL = !ALL; counters(); };
+  const np = Object.keys(PEND).length;
+  document.getElementById('msg').textContent = np ? `${np} centro(s) con cambios sin guardar.` : (Object.keys(SAVED).length ? `${Object.keys(SAVED).length} centro(s) con ajustes guardados.` : 'Sin cambios.');
+  document.getElementById('sav').disabled = !np || !ART; document.getElementById('dis').disabled = !np;
+}
+
+/* ---------- vista por plaza ---------- */
+let view = 'plaza';
+const plazas = [...new Set(BASE.map(r => r.p))];
+let cp = plazas[0];
+const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const sumOf = rs => ({n: rs.length, hc: rs.reduce((a, r) => a + r.h, 0)});
+document.getElementById('leg').innerHTML = Object.keys(TY).map(k => `<span>${ih(k, 15)}${TY[k].l}</span>`).join('') + Object.entries(UB).slice(0, 3).map(([k, l]) => `<span><i class="ub ${k}">${l}</i></span>`).join('');
+const svg = d3.select('#t');
+const X = {pl: 0, tn: 165, lf: 443}, LW = 750, RH = 26;
+function drawPlaza() {
+  const pb = document.getElementById('plazas');
+  pb.innerHTML = plazas.map(p => { const s = sumOf(BASE.filter(r => r.p === p)); return `<button role="tab" data-p="${esc(p)}" aria-selected="${p === cp}">${esc(pn(p))}<small>${s.n} centros · ${fmt(s.hc)} HC</small></button>`; }).join('');
+  const rs = rows().filter(r => r.p === cp);
+  const ts = [...new Set(rs.map(r => r.t))].sort((a, b) => (a < 0 ? 99 : a) - (b < 0 ? 99 : b)).map(t => ({t, rs: rs.filter(r => r.t === t)}));
+  let y = 0; const leaves = [], links = [];
+  const ord = ['BIO', 'TAB', 'MOV', 'PEN', 'YA'];
+  for (const t of ts) {
+    const top = y;
+    t.rs.sort((a, b) => ord.indexOf(a.k) - ord.indexOf(b.k) || b.h - a.h);
+    for (const r of t.rs) { leaves.push({r, y}); y += RH; }
+    t.y = (top + y - RH) / 2;
+    for (const l of leaves.filter(l => l.y >= top)) links.push([X.tn + 240, t.y, X.lf, l.y]);
+    y += 22;
+  }
+  const H = Math.max(y, 60), py = H / 2 - 7;
+  for (const t of ts) links.push([X.pl + 150, py, X.tn, t.y]);
+  const W = X.lf + LW + 4;
+  svg.attr('width', W).attr('height', H + 30).attr('viewBox', `0 -30 ${W} ${H + 30}`);
+  const curve = ([x1, y1, x2, y2]) => { const m = (x1 + x2) / 2; return `M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}`; };
+  const cut = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+  let h = links.map(l => `<path class="lk" d="${curve(l)}"/>`).join('');
+  h += `<g><rect x="0" y="${py - 22}" width="150" height="44" rx="22" fill="var(--ink)"/><text x="75" y="${py - 2}" text-anchor="middle" fill="var(--bg)" font-size="14" font-weight="600">${esc(pn(cp))}</text><text x="75" y="${py + 13}" text-anchor="middle" fill="var(--bg)" opacity=".7" font-size="11">${ts.length} tenants</text></g>`;
+  for (const t of ts) {
+    const st = sumOf(t.rs);
+    let sx = 0;
+    const bar = ord.map(k => { const v = t.rs.filter(r => r.k === k).reduce((a, r) => a + r.h, 0), w = st.hc ? v / st.hc * 220 : 0; const o = w ? `<rect x="${X.tn + 10 + sx}" y="${t.y + 15}" width="${w}" height="3" fill="${TY[k].c}"/>` : ''; sx += w; return o; }).join('');
+    h += `<g class="nd tn" tabindex="0" data-t="${t.t}"><rect x="${X.tn}" y="${t.y - 20}" width="240" height="42" rx="8" fill="var(--card)" stroke="var(--hair)"/>
+      <text x="${X.tn + 10}" y="${t.y - 3}" font-size="12.5" font-weight="600" fill="var(--ink)">${esc(cut(tname(t.t), 27))}</text>
+      <text x="${X.tn + 10}" y="${t.y + 10}" font-size="10.5" fill="var(--mut)">${esc(tsub(t.t))}</text>
+      <text x="${X.tn + 230}" y="${t.y - 3}" text-anchor="end" font-size="12" font-weight="600" fill="var(--mut)">${st.hc}</text>${bar}</g>`;
+  }
+  for (const {r, y: ly} of leaves) {
+    const x = X.lf, w = warn(r);
+    h += `<g class="nd leaf" tabindex="0" data-i="${r.id}"><rect class="bg" x="${x}" y="${ly - 12}" width="${LW}" height="24" rx="5" fill="${changed(r) ? 'color-mix(in srgb,var(--tab) 10%,transparent)' : 'transparent'}"/>
+      ${icon(r.k, x + 12, ly)}
+      <text x="${x + 28}" y="${ly + 4}" font-size="12.5" font-weight="500" fill="var(--ink)">${esc(cut(cli(r.c), 31))}</text>
+      <text x="${x + 258}" y="${ly + 4}" font-size="12" fill="var(--mut)">${esc(cut(city(r), 15))}</text>
+      <text x="${x + 370}" y="${ly + 4}" font-size="12" fill="var(--mut)" font-style="italic">${esc(cut(cat(r.a), 22))}</text>
+      <text x="${x + 552}" y="${ly + 4}" font-size="11" font-weight="600" fill="${r.ub === 'OTRA' ? 'var(--geo)' : r.ub === 'MIX' ? 'var(--tab)' : 'var(--mut)'}">${esc(UB[r.ub])}</text>
+      ${w ? `<text x="${x + 534}" y="${ly + 4}" font-size="13" font-weight="700" fill="var(--warn)">⚠<title>${esc(w)}</title></text>` : ''}
+      ${r.k === 'BIO' || r.k === 'TAB' ? `<text x="${x + LW - 56}" y="${ly + 4}" text-anchor="end" font-size="11" fill="${TY[r.k].c}" font-weight="600">${r.dts > 1 ? '↔' + r.dts + ' · ' : ''}${r.q ? '×' + r.q : 'comp.'}<title>${esc(r.why)}</title></text>` : ''}
+      ${diffRep(r) ? `<text x="${x + 18}" y="${ly - 3}" font-size="9" font-weight="700" fill="var(--tab)">Δ<title>Reporte: ${esc(TY[BASE[r.id].k].l)}</title></text>` : ''}
+      <rect x="${x + LW - 48}" y="${ly - 9}" width="44" height="18" rx="9" fill="${TY[r.k].c}" opacity=".15"/>
+      <text x="${x + LW - 26}" y="${ly + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${r.h}</text></g>`;
+  }
+  h += `<g font-size="11" fill="var(--mut)"><text x="${X.lf + 28}" y="-20">Cliente</text><text x="${X.lf + 258}" y="-20">Ciudad</text><text x="${X.lf + 370}" y="-20">Categoría del colaborador</text><text x="${X.lf + 552}" y="-20">Ubicación</text><text x="${X.lf + LW - 26}" y="-20" text-anchor="middle">HC</text></g>`;
+  svg.html(h);
+}
+
+/* ---------- vista por tenant ---------- */
+let ct = 6;
+const opt = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
+function rowHtml(r, px, title, sub) {
+  const w = warn(r), dis = r.k === 'YA' || r.k === 'PEN', sh = share(r);
+  return `<div class="row${changed(r) ? ' chg' : ''}" data-i="${r.id}"><div class="n">${title}<small>${sub}</small><small class="why">${r.ov ? 'Ajuste manual · regla: ' + esc(TY[r.rk].l) + ` <button class="rst" data-rst="${r.id}">Volver a la regla</button>` : esc(r.why) + ((r.k === 'BIO' || r.k === 'TAB') && !r.q ? ' · comparte equipo del domicilio' : '')}${diffRep(r) ? ' · <b>Δ reporte: ' + esc(TY[BASE[r.id].k].l) + '</b>' : ''}</small>${sh ? `<small class="why shr">↔ Mismo domicilio que: ${esc(sh.names.join(', '))} · ${sh.hc} HC en sede</small>` : ''}</div>
+      <div><label for="${px}u${r.id}">Tipo de colaborador</label><select id="${px}u${r.id}" data-f="ub">${opt(UB, r.ub)}</select></div>
+      <div><label for="${px}k${r.id}">Checador</label><select id="${px}k${r.id}" data-f="k">${opt(tyOpts, r.k)}</select></div>
+      <div><label for="${px}q${r.id}">${dis ? 'Número' : esc(TY[r.k].u)}</label><input type="number" min="0" step="1" id="${px}q${r.id}" data-f="q" value="${r.q}"${dis ? ' disabled' : ''}></div>
+      <div class="h">${r.h}</div><div class="w" title="${esc(w)}">${w ? '⚠' : ''}</div></div>`;
+}
+function drawTenant() {
+  const rs = rows();
+  const list = TEN.map((t, i) => ({i, ...t})).concat([{i: -1, n: '–', name: 'Sin tenant', id: ''}]);
+  document.getElementById('tlist').innerHTML = list.map(t => { const a = rs.filter(r => r.t === t.i), s = sumOf(a); return `<button role="tab" data-t="${t.i}" aria-selected="${t.i === ct}"${a.length ? '' : ' disabled'}><i>${t.n}</i><span>${esc(t.name)}</span><small>${t.i < 0 ? 'Sin empresa patrón' : 'Tenant ' + t.n + ' · ' + t.id}</small><small>${a.length ? pl(s.n, 'centro') + ' · ' + fmt(s.hc) + ' HC' : 'sin centros en el reporte'}</small></button>`; }).join('');
+  const a = rs.filter(r => r.t === ct);
+  const q = k => a.filter(r => r.k === k).reduce((x, r) => x + (+r.q || 0), 0);
+  let h = `<div class="thead"><div><small>${esc(tsub(ct))}</small><h2>${esc(tname(ct))}</h2></div><div class="mini"><span><b>${a.length}</b> centros</span><span><b>${fmt(a.reduce((x, r) => x + r.h, 0))}</b> HC</span><span>Δ <b>${a.filter(diffRep).length}</b> cambian vs reporte</span></div></div>`;
+  h += `<div class="rh" style="margin-top:12px"><span>Cliente · ciudad · categoría</span><span>Ubicación del colaborador</span><span>Tipo de checador</span><span>Número</span><span>HC</span><span></span></div>`;
+  for (const p of plazas) {
+    const b = a.filter(r => r.p === p); if (!b.length) continue;
+    h += `<div class="pl">${esc(pn(p))} · ${b.length} centros · ${fmt(b.reduce((x, r) => x + r.h, 0))} HC</div>`;
+    for (const r of b) h += rowHtml(r, 't', `${ih(r.k, 15)} ${esc(cli(r.c))}`, `${esc(city(r))} · ${esc(cat(r.a))}`);
+  }
+  document.getElementById('tpanel').innerHTML = h;
+}
+function edit(id, f, v, nr) {
+  const r = EFF[id], s = Object.assign({}, ed(id));
+  if (f === 'ub') { if (v === BASE[id].ub) delete s.ub; else s.ub = v; }
+  if (f === 'k') { s.k = v; s.q = v === 'MOV' ? r.h : (v === 'BIO' || v === 'TAB') ? (EFF.some(x => x.id !== id && x.dk === r.dk && !r.dk.startsWith('X') && x.k === v && x.q > 0) ? 0 : 1) : 0; }
+  if (f === 'q') { s.k = r.k; s.q = Math.max(0, Math.round(+v || 0)); }
+  if (f === 'rst') { delete s.k; delete s.q; }
+  if ('k' in s && f !== 'ub' && s.k === r.rk && s.q === r.rq) { delete s.k; delete s.q; }
+  if (JSON.stringify(s) === JSON.stringify(SAVED[id] || {})) delete PEND[id]; else PEND[id] = s;
+  if (nr) compute(); else refresh();
+}
+const tyOpts = Object.fromEntries(Object.entries(TY).map(([k, v]) => [k, v.l]));
+const sel = (o, v, attrs, mixed) => `<select ${attrs}>${mixed ? '<option value="" selected>Varios</option>' : ''}${opt(o, v)}</select>`;
+function share(r) {
+  if (r.dk.startsWith('X')) return null;
+  const others = EFF.filter(x => x.dk === r.dk && x.ck !== r.ck);
+  if (!others.length) return null;
+  return {n: new Set(others.map(x => x.ck)).size, names: [...new Set(others.map(x => cli(x.c)))], hc: r.dhc, ts: r.dts};
+}
+
+/* ---------- vista por cliente ---------- */
+const open = new Set();
+function clientList() {
+  const qq = document.getElementById('cq').value.trim().toUpperCase(), f = document.getElementById('cf').value;
+  const g = new Map();
+  for (const r of rows()) { if (!g.has(r.ck)) g.set(r.ck, []); g.get(r.ck).push(r); }
+  let cs = [...g.entries()].map(([k, rs]) => ({k, rs, ts: [...new Set(rs.map(r => r.t))], hc: rs.reduce((a, r) => a + r.h, 0)}));
+  cs = cs.filter(c => (!qq || (c.k + ' ' + c.rs.map(city).join(' ')).toUpperCase().includes(qq)) && (!f || (f === 'multi' ? c.ts.length > 1 : f === 'w' ? c.rs.some(warn) : f === 'd' ? c.rs.some(diffRep) : f === 'sh' ? c.rs.some(r => share(r)) : c.rs.some(r => r.ub === f))));
+  cs.sort((a, b) => b.ts.length - a.ts.length || b.hc - a.hc);
+  return cs;
+}
+function drawCliente() {
+  const cs = clientList().sort((a, b) => b.hc - a.hc || b.ts.length - a.ts.length);
+  if (!selC || !cs.some(c => c.k === selC)) selC = cs.length ? cs[0].k : null;
+  document.getElementById('clist').innerHTML = cs.map(c => `<button role="tab" data-k="${esc(c.k)}" aria-selected="${c.k === selC}"><i>${c.hc}</i><span>${esc(cli(c.rs[0].c))}${c.rs.some(diffRep) ? ' <b class="dl">Δ</b>' : ''}</span><small>${pl(c.hc, 'empleado')} · ${c.ts.length} ${c.ts.length === 1 ? 'razón social' : 'razones sociales'}</small></button>`).join('') || '<p class="sub">Sin resultados.</p>';
+  const c = cs.find(x => x.k === selC);
+  if (!c) { document.getElementById('cpanel').innerHTML = ''; return; }
+  const uniq = a => [...new Set(a)], uu = uniq(c.rs.map(r => r.ub)), uk = uniq(c.rs.map(r => r.k));
+  const sh = c.rs.map(share).filter(Boolean);
+  let h = `<div class="thead"><div><small>Cliente · ${esc(uniq(c.rs.map(r => pn(r.p))).join(', '))}</small><h2>${esc(cli(c.rs[0].c))}</h2></div><div class="mini"><span><b>${fmt(c.hc)}</b> empleados</span><span><b>${c.ts.length}</b> ${c.ts.length === 1 ? 'razón social' : 'razones sociales'}</span><span><b>${c.rs.length}</b> ${c.rs.length === 1 ? 'centro' : 'centros'}</span></div></div>
+  <div class="bulk"><span>Aplicar a todo el cliente:</span><label>Tipo de colaborador ${sel(UB, uu.length === 1 ? uu[0] : '', 'data-cf="ub"', uu.length > 1)}</label><label>Checador ${sel(tyOpts, uk.length === 1 ? uk[0] : '', 'data-cf="k"', uk.length > 1)}</label>${sh.length ? `<span class="shr">↔ Comparte domicilio con ${esc([...new Set(sh.flatMap(x => x.names))].join(', '))}</span>` : ''}</div>
+  <div class="rh" style="margin-top:12px"><span>Plaza · ciudad · categoría</span><span>Tipo de colaborador</span><span>Tipo de checador</span><span>Número</span><span>HC</span><span></span></div>`;
+  for (const t of c.ts.slice().sort((a, b) => (a < 0 ? 99 : a) - (b < 0 ? 99 : b))) {
+    const b = c.rs.filter(r => r.t === t);
+    h += `<div class="pl">${esc(tsub(t))} — ${esc(tname(t))} · ${pl(b.reduce((x, r) => x + r.h, 0), 'empleado')}</div>`;
+    for (const r of b) h += rowHtml(r, 'c', `${ih(r.k, 15)} ${esc(pn(r.p))} · ${esc(city(r))}`, `${esc(cat(r.a))}`);
+  }
+  document.getElementById('cpanel').innerHTML = h;
+}
+
+/* ---------- checadores a instalar ---------- */
+const PC = {'CELAYA': 'CEL', 'AGUASCALIENTES': 'AGS', 'QUERETARO': 'QRO', 'CDMX': 'CDMX', 'EDO MEX': 'MEX'};
+const dopen = new Set();
+function devices() {
+  const m = new Map();
+  for (const r of EFF) { if (r.k !== 'BIO' && r.k !== 'TAB') continue; const key = r.dk + '#' + r.k; if (!m.has(key)) m.set(key, {key, k: r.k, dk: r.dk, rs: []}); m.get(key).rs.push(r); }
+  const out = [...m.values()].map(d => { const f = d.rs.find(r => r.q) || d.rs[0]; return Object.assign(d, {q: d.rs.reduce((x, r) => x + (+r.q || 0), 0), hc: d.rs.reduce((x, r) => x + r.h, 0), p: f.p, d: f.d, city: city(f), cl: [...new Set(d.rs.map(r => r.ck))], ts: [...new Set(d.rs.map(r => r.t))]}); });
+  out.sort((a, b) => plazas.indexOf(a.p) - plazas.indexOf(b.p) || (a.k === b.k ? 0 : a.k === 'BIO' ? -1 : 1) || b.hc - a.hc);
+  const n = {}; for (const d of out) { const c = PC[d.p] + '-' + (d.k === 'BIO' ? 'B' : 'K'); n[c] = (n[c] || 0) + 1; d.id = c + String(n[c]).padStart(2, '0'); }
+  return out;
+}
+function drawDisp() {
+  const fp = document.getElementById('dp').value, fk = document.getElementById('dk').value;
+  const all = devices(), ds = all.filter(d => (!fp || d.p === fp) && (!fk || d.k === fk));
+  const sm = plazas.map(p => { const a = all.filter(d => d.p === p), mv = EFF.filter(r => r.p === p && r.k === 'MOV');
+    const g = k => a.filter(d => d.k === k); return [pn(p), g('BIO').reduce((x, d) => x + d.q, 0), g('BIO').length, g('BIO').reduce((x, d) => x + d.hc, 0), g('TAB').reduce((x, d) => x + d.q, 0), g('TAB').length, g('TAB').reduce((x, d) => x + d.hc, 0), mv.reduce((x, r) => x + (+r.q || 0), 0), a.filter(d => d.cl.length > 1).length]; });
+  const tot = sm.reduce((t, r) => t.map((v, i) => i ? v + r[i] : 'Total'), ['Total', 0, 0, 0, 0, 0, 0, 0, 0]);
+  document.getElementById('dsum').innerHTML = `<thead><tr><th>Plaza</th><th class="num">${ih('BIO', 14)} Biométricos</th><th class="num">Domicilios</th><th class="num">HC cubierto</th><th class="num">${ih('TAB', 14)} Kioscos</th><th class="num">Domicilios</th><th class="num">HC cubierto</th><th class="num">${ih('MOV', 14)} Usuarios móvil</th><th class="num">Equipos compartidos</th></tr></thead><tbody>` +
+    sm.concat([tot]).map((r, i) => `<tr${i === sm.length ? ' class="tot"' : ''}>${r.map((v, j) => `<td${j ? ' class="num"' : ''} data-l="${['Plaza', 'Biométricos', 'Domicilios', 'HC cubierto', 'Kioscos', 'Domicilios', 'HC cubierto', 'Usuarios móvil', 'Equipos compartidos'][j]}">${j ? fmt(v) : esc(v)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  document.querySelector('#dtab tbody').innerHTML = ds.map(d => {
+    const o = dopen.has(d.key), url = d.d ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.d) : '';
+    const main = `<tr class="cl dv" tabindex="0" data-key="${esc(d.key)}"><td data-l="Equipo"><b>${o ? '▾' : '▸'} ${esc(d.id)}</b></td><td data-l="Tipo">${ih(d.k, 15)} ${esc(TY[d.k].l)}</td><td class="num" data-l="Cantidad"><span class="cnum">${d.q}</span>${d.q ? '' : ' <span class="w" title="Sin equipo asignado">⚠</span>'}</td>
+      <td data-l="Plaza · ciudad">${esc(pn(d.p))} · ${esc(d.city)}</td><td data-l="Domicilio">${esc(d.d || 'Sin domicilio')}${url ? ` <a class="mp" href="${url}" target="_blank" rel="noopener">mapa</a>` : ''}</td>
+      <td class="num" data-l="Clientes">${d.cl.length}${d.cl.length > 1 ? ' <span class="chip shr">compartido</span>' : ''}</td><td data-l="Tenants">${d.ts.map(t => `<span class="chip" title="${esc(tname(t))}">${t < 0 ? 'S/T' : 'T' + TEN[t].n}</span>`).join('')}</td><td class="num" data-l="HC">${d.hc}</td></tr>`;
+    const det = o ? d.rs.map(r => `<tr class="det"><td colspan="8">${esc(cli(r.c))} · ${esc(tsub(r.t))} — ${esc(tname(r.t))} · ${esc(cat(r.a))} · <span class="ub ${r.ub}">${UB[r.ub]}</span> · ${r.h} HC${r.q ? ' · ' + r.q + ' ' + TY[r.k].u : ' · comparte'}${r.ov ? ' · ajuste manual' : ''}${diffRep(r) ? ' · reporte: ' + esc(TY[BASE[r.id].k].l) : ''}</td></tr>`).join('') : '';
+    return main + det;
+  }).join('') || '<tr><td colspan="8">Sin equipos con estos filtros.</td></tr>';
+}
+function dcsv() {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const H = ['Equipo', 'Tipo', 'Cantidad', 'Plaza', 'Ciudad', 'Domicilio', 'Clientes en el domicilio', 'Tenants', 'HC cubierto', 'Cliente', 'Tenant No', 'Tenant', 'Categoria colaborador', 'Ubicacion colaborador', 'HC cliente', 'ID_UBI'];
+  const L = []; for (const d of devices()) for (const r of d.rs) L.push([d.id, TY[d.k].l, d.q, pn(d.p), d.city, d.d, d.cl.length, d.ts.map(t => t < 0 ? 'S/T' : 'T' + TEN[t].n).join(' '), d.hc, r.c, r.t < 0 ? '' : TEN[r.t].n, tname(r.t), r.a, UB[r.ub], r.h, r.u].map(q).join(','));
+  return '\ufeff' + [H.map(q).join(',')].concat(L).join('\r\n');
+}
+
+/* ---------- ficha ---------- */
+function ficha(id) {
+  const r = cur(BASE[id]);
+  const url = r.d ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.d) : '';
+  document.getElementById('fc').innerHTML = `<h3>${esc(cli(r.c))}</h3><dl>
+  <dt>Checador</dt><dd>${ih(r.k, 15)} ${esc(TY[r.k].l)}${r.q && TY[r.k].u ? ' · ' + r.q + ' ' + TY[r.k].u : ((r.k === 'BIO' || r.k === 'TAB') ? ' · comparte equipo del domicilio' : '')}${r.ov ? ' <i>(ajuste manual)</i>' : ''}</dd>
+  <dt>Regla</dt><dd>${esc(r.why)}</dd>
+  <dt>Reporte</dt><dd>${esc(TY[BASE[id].k].l)}${BASE[id].g ? ' · ' + esc(BASE[id].g) : ''}${BASE[id].q && TY[BASE[id].k].u ? ' · ' + BASE[id].q + ' ' + TY[BASE[id].k].u : ''}</dd>
+  <dt>Colaboradores</dt><dd>${r.h} · ${esc(cat(r.a))}</dd>
+  <dt>Ubicación</dt><dd><span class="ub ${r.ub}">${UB[r.ub]}</span> <small style="color:var(--mut)">${esc(r.ubw)}</small></dd>
+  <dt>Tenant</dt><dd>${esc(tname(r.t))}<br><small style="color:var(--mut)">${esc(tsub(r.t))} · ${esc(r.e)}</small></dd>
+  <dt>Dirección</dt><dd>${esc(r.d || 'Sin domicilio en origen')}${r.pr !== 'EXACTA' && r.d ? ' <i>(' + esc(r.pr.toLowerCase()) + ')</i>' : ''}</dd>
+  ${r.cm ? `<dt>Comentario</dt><dd>${esc(r.cm)}</dd>` : ''}
+  ${warn(r) ? `<dt>Alerta</dt><dd style="color:var(--warn)">${esc(warn(r))}</dd>` : ''}
+  <dt>Referencia</dt><dd>${esc(r.u)} · ${r.fa === '' ? 'no está en ARBOL' : 'ARBOL fila ' + esc(r.fa)}</dd></dl>
+  ${url ? `<a href="${url}" target="_blank" rel="noopener">Abrir en Google Maps</a>` : ''}`;
+  document.getElementById('ficha').style.display = 'block';
+  loadHist(id);
+}
+
+/* ---------- guardar / exportar ---------- */
+let ART = {ok: true}, DL = null;
+function csv() {
+  const H = ['ID_UBI', 'Plaza', 'Tenant No', 'Tenant ID', 'Tenant', 'Cliente', 'Ciudad', 'Categoria colaborador', 'Ubicacion colaborador', 'Checador reporte', 'Numero reporte', 'Grupo reporte', 'Checador regla', 'Motivo regla', 'Checador final', 'Numero final', 'Unidad', 'Ajuste manual', 'HC', 'HC en sede del domicilio', 'Razones sociales en el domicilio', 'Alerta', 'Direccion'];
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const L = rows().map(r => [r.u, pn(r.p), r.t < 0 ? '' : TEN[r.t].n, r.t < 0 ? '' : TEN[r.t].id, tname(r.t), r.c, city(r), r.a, UB[r.ub], TY[BASE[r.id].k].l, BASE[r.id].q, r.g, TY[r.rk].l, r.why, TY[r.k].l, r.q, TY[r.k].u, r.ov ? 'SI' : '', r.h, r.dhc, r.dts, warn(r), r.d].map(q).join(','));
+  return '﻿' + [H.map(q).join(',')].concat(L).join('\r\n');
+}
+async function saveFile(filename, data) {
+  if (DL) { await DL.save({filename, data}); return; }
+  const blob = data instanceof Blob ? data : new Blob([data]); const u = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+const XURL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const loadX = () => window.XLSX ? Promise.resolve() : new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = XURL; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+function buildXlsx() {
+  const X = window.XLSX, wb = X.utils.book_new(), rs = rows(), N = rs.length + 1, today = new Date();
+  const fecha = today.toLocaleDateString('es-MX') + ' ' + today.toLocaleTimeString('es-MX', {hour: '2-digit', minute: '2-digit'});
+  const leeme = [['PROYECTO DE CHECADORES · RESPALDO DEL TABLERO'], ['Exportado', fecha], ['Fuente', 'REPORTE_DE_BIOMETRICOS_PARA_INSTALAR_NOV.2026.xlsx (hojas ARBOL y por plaza)'], ['Centros', rs.length], ['Ajustes manuales', rs.filter(r => r.ov).length], ['Tipo de colaborador cambiado', rs.filter(r => r.ub !== BASE[r.id].ub).length], [],
+    ['Regla de asignación'], ['1', 'Ya cuenta con checador según el reporte → se respeta'], ['2', 'Sin domicilio en el reporte → Pendiente'], ['3', 'Tipo de colaborador "Otra ubicación" → Móvil (geolocalización), un usuario por colaborador'], ['4', 'En sede: se suman los colaboradores de todas las razones sociales en el mismo domicilio (columna S). Más de 10 → Biométrico; 10 o menos → Tablet (kiosco). Un equipo por domicilio.'], ['5', 'Ajuste manual (columnas Q y R) tiene prioridad sobre la regla.'], [],
+    ['Hojas'], ['CENTROS', 'Un renglón por centro. Columnas S a V y Y a Z son fórmulas que recalculan la regla; W y X son los valores del tablero al exportar; Y compara ambos.'], ['RESUMEN', 'Equipos por plaza con SUMIFS sobre CENTROS, contra el reporte original.'], ['CHECADORES', 'Equipos a instalar por domicilio y a quién cubren (valores del tablero).'], ['AJUSTES', 'Solo los centros con ajuste manual o tipo de colaborador cambiado.']];
+  const ws0 = X.utils.aoa_to_sheet(leeme); ws0['!cols'] = [{wch: 30}, {wch: 120}]; X.utils.book_append_sheet(wb, ws0, 'LEEME');
+  const H = ['ID_UBI', 'Plaza', 'Tenant No', 'Tenant ID', 'Tenant', 'Cliente', 'Ciudad', 'Categoría colaborador', 'Domicilio', 'Clave domicilio', 'Tiene domicilio', 'HC', 'Checador reporte', 'Número reporte', 'Grupo reporte', 'Tipo de colaborador', 'Ajuste checador', 'Ajuste número', 'HC en sede del domicilio', 'Checador regla', 'Checador final', 'Número final', 'Checador tablero', 'Número tablero', 'Cuadra', 'Cambia vs reporte'];
+  const aoa = [H];
+  rs.forEach((r, i) => { const n = i + 2, b = BASE[r.id];
+    aoa.push([r.u, pn(r.p), r.t < 0 ? '' : TEN[r.t].n, r.t < 0 ? '' : TEN[r.t].id, tname(r.t), r.c, city(r), r.a, r.d || '', r.dk, r.dk.startsWith('X') ? 'NO' : 'SI', r.h, TY[b.k].l, b.q, b.g || '', UB[r.ub], r.ov ? TY[r.ov.k].l : '', r.ov ? r.ov.q : '',
+      {f: `IF(K${n}="NO",0,SUMIFS($L$2:$L$${N},$J$2:$J$${N},J${n},$P$2:$P$${N},"<>Otra ubicación",$M$2:$M$${N},"<>Ya cuenta",$K$2:$K$${N},"SI"))`},
+      {f: `IF(M${n}="Ya cuenta","Ya cuenta",IF(K${n}="NO","Pendiente",IF(P${n}="Otra ubicación","Móvil (geolocalización)",IF(S${n}>10,"Biométrico","Tablet (kiosco)"))))`},
+      {f: `IF(Q${n}<>"",Q${n},T${n})`},
+      {f: `IF(R${n}<>"",R${n},IF(U${n}="Móvil (geolocalización)",L${n},IF(AND(OR(U${n}="Biométrico",U${n}="Tablet (kiosco)"),K${n}="SI"),IF(COUNTIFS($J$2:$J$${N},J${n},$U$2:$U$${N},U${n},$R$2:$R$${N},">0")>0,0,IF(COUNTIFS($J$2:J${n},J${n},$U$2:U${n},U${n},$R$2:R${n},"")=1,1,0)),IF(OR(U${n}="Biométrico",U${n}="Tablet (kiosco)"),1,0))))`},
+      TY[r.k].l, r.q, {f: `IF(AND(U${n}=W${n},V${n}=X${n}),"OK","REVISAR")`}, {f: `IF(U${n}<>M${n},"SÍ","")`}]); });
+  const ws1 = X.utils.aoa_to_sheet(aoa); ws1['!cols'] = [10, 14, 8, 9, 34, 34, 16, 28, 50, 30, 9, 6, 22, 9, 10, 16, 20, 10, 12, 22, 22, 10, 22, 10, 9, 10].map(w => ({wch: w}));
+  ws1['!autofilter'] = {ref: `A1:Z${N}`}; X.utils.book_append_sheet(wb, ws1, 'CENTROS');
+  const sm = [['Plaza', 'Biométricos', 'Kioscos', 'Usuarios móvil', 'Ya cuentan (centros)', 'Pendientes (centros)', 'Centros', 'HC', 'Biométricos en reporte', 'Usuarios móvil en reporte']];
+  const pls = plazas.map(pn); pls.forEach((p, i) => { const n = i + 2, c = `CENTROS!$B$2:$B$${N}`, U = `CENTROS!$U$2:$U$${N}`, V = `CENTROS!$V$2:$V$${N}`;
+    sm.push([p, {f: `SUMIFS(${V},${c},A${n},${U},"Biométrico")`}, {f: `SUMIFS(${V},${c},A${n},${U},"Tablet (kiosco)")`}, {f: `SUMIFS(${V},${c},A${n},${U},"Móvil (geolocalización)")`}, {f: `COUNTIFS(${c},A${n},${U},"Ya cuenta")`}, {f: `COUNTIFS(${c},A${n},${U},"Pendiente")`}, {f: `COUNTIFS(${c},A${n})`}, {f: `SUMIFS(CENTROS!$L$2:$L$${N},${c},A${n})`}, {f: `SUMIFS(CENTROS!$N$2:$N$${N},${c},A${n},CENTROS!$M$2:$M$${N},"Biométrico")`}, {f: `SUMIFS(CENTROS!$N$2:$N$${N},${c},A${n},CENTROS!$M$2:$M$${N},"Móvil (geolocalización)")`}]); });
+  const t = pls.length + 1; sm.push(['Total', ...'BCDEFGHIJ'.split('').map(L => ({f: `SUM(${L}2:${L}${t})`}))]);
+  const ws2 = X.utils.aoa_to_sheet(sm); ws2['!cols'] = [{wch: 16}, ...Array(9).fill({wch: 14})]; X.utils.book_append_sheet(wb, ws2, 'RESUMEN');
+  const dv = [['Equipo', 'Tipo', 'Cantidad', 'Plaza', 'Ciudad', 'Domicilio', 'Clientes en el domicilio', 'Tenants', 'HC cubierto', 'Cliente', 'Tenant No', 'Tenant', 'Categoría colaborador', 'Tipo de colaborador', 'HC cliente', 'ID_UBI']];
+  for (const d of devices()) for (const r of d.rs) dv.push([d.id, TY[d.k].l, d.q, pn(d.p), d.city, d.d || '', d.cl.length, d.ts.map(x => x < 0 ? 'S/T' : 'T' + TEN[x].n).join(' '), d.hc, r.c, r.t < 0 ? '' : TEN[r.t].n, tname(r.t), r.a, UB[r.ub], r.h, r.u]);
+  const ws3 = X.utils.aoa_to_sheet(dv); ws3['!cols'] = [9, 16, 8, 14, 16, 50, 10, 14, 10, 34, 8, 34, 26, 16, 8, 10].map(w => ({wch: w})); ws3['!autofilter'] = {ref: `A1:P${dv.length}`}; X.utils.book_append_sheet(wb, ws3, 'CHECADORES');
+  const aj = [['ID_UBI', 'Plaza', 'Tenant', 'Cliente', 'Tipo de colaborador (reporte → tablero)', 'Checador regla', 'Checador ajustado', 'Número ajustado', 'Checador reporte']];
+  for (const r of rs) if (r.ov || r.ub !== BASE[r.id].ub) aj.push([r.u, pn(r.p), tname(r.t), r.c, UB[BASE[r.id].ub] + ' → ' + UB[r.ub], TY[r.rk].l, r.ov ? TY[r.ov.k].l : '', r.ov ? r.ov.q : '', TY[BASE[r.id].k].l]);
+  if (aj.length === 1) aj.push(['Sin ajustes al momento de exportar']);
+  const ws4 = X.utils.aoa_to_sheet(aj); ws4['!cols'] = [10, 14, 34, 34, 30, 20, 20, 10, 22].map(w => ({wch: w})); X.utils.book_append_sheet(wb, ws4, 'AJUSTES');
+  return X.write(wb, {bookType: 'xlsx', type: 'array'});
+}
+document.getElementById('xls').onclick = async () => {
+  const m = document.getElementById('msg'); m.textContent = 'Generando Excel…';
+  try { await loadX(); const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    await saveFile(`Respaldo_checadores_${stamp}.xlsx`, new Blob([buildXlsx()])); m.textContent = 'Excel de respaldo generado.'; }
+  catch (e) { const c = String(e && (e.code || e.message || e)); m.textContent = c === 'declined' ? 'Descarga cancelada.' : 'No se pudo generar el Excel: ' + c; }
+};
+document.getElementById('exp').onclick = async () => {
+  const dv = view === 'disp', data = dv ? dcsv() : csv(), m = document.getElementById('msg');
+  try { await saveFile(dv ? 'checadores_a_instalar.csv' : 'checadores_por_centro.csv', data); m.textContent = 'CSV generado.'; return; } catch (e) {}
+  try { await navigator.clipboard.writeText(data); m.textContent = 'No se pudo descargar; el CSV quedó copiado al portapapeles.'; } catch (e) { m.textContent = 'No se pudo exportar desde esta vista.'; }
+};
+document.getElementById('dis').onclick = () => { PEND = {}; refresh(); };
+document.getElementById('sav').onclick = async () => {
+  const m = document.getElementById('msg'), btn = document.getElementById('sav');
+  const entries = Object.entries(PEND);
+  if (!entries.length) return;
+  m.textContent = 'Guardando…'; btn.disabled = true;
+  try {
+    const ahora = new Date().toISOString(), upd = [], hist = [], nxt = {};
+    for (const [idS, v] of entries) {
+      const i = +idS, b = BASE[i], prev = SAVED[i] || {};
+      for (const f of ['k', 'q', 'ub']) {
+        const ant = prev[f] ?? b[f], nue = v[f] ?? b[f];
+        if (ant !== nue) hist.push({ubicacion_id: String(b.id), campo: f, valor_anterior: ant, valor_nuevo: nue, usuario_email: ME.email, creado_en: ahora});
+      }
+      const igual = v.k === b.k && v.q === b.q && v.ub === b.ub;
+      upd.push({id: String(b.id), datos: igual ? {} : v, actualizado_en: ahora, actualizado_por: ME.email});
+      nxt[i] = igual ? null : v;
+    }
+    const {error: e1} = await sb.from('ubicaciones').upsert(upd);
+    if (e1) throw e1;
+    if (hist.length) { const {error: e2} = await sb.from('ediciones').insert(hist); if (e2) throw e2; }
+    for (const [i, v] of Object.entries(nxt)) { if (v) SAVED[i] = v; else delete SAVED[i]; }
+    PEND = {}; refresh(); m.textContent = 'Cambios guardados.';
+  } catch (e) { m.textContent = 'No se pudo guardar: ' + (e.message || e); btn.disabled = false; }
+};
+
+async function loadHist(i) {
+  let box = document.getElementById('hist');
+  if (!box) { box = document.createElement('div'); box.id = 'hist'; box.style.cssText = 'margin-top:16px;font-size:13px'; document.getElementById('ficha').appendChild(box); }
+  box.textContent = 'Cargando historial…';
+  const {data, error} = await sb.from('ediciones').select('*').eq('ubicacion_id', String(BASE[i].id)).order('creado_en', {ascending: false}).limit(50);
+  if (error) { box.textContent = 'No se pudo cargar el historial.'; return; }
+  box.innerHTML = '<b>Historial de movimientos</b>' + (data.length
+    ? '<ul>' + data.map(h => `<li>${esc(new Date(h.creado_en).toLocaleString('es-MX'))} · ${esc(h.usuario_email)} · ${esc(h.campo)}: ${esc(JSON.stringify(h.valor_anterior))} → ${esc(JSON.stringify(h.valor_nuevo))}</li>`).join('') + '</ul>'
+    : '<p>Sin movimientos.</p>');
+}
+
+const IDX = {}; BASE.forEach((b, i) => { IDX[String(b.id)] = i; });
+sb.channel('checadores').on('postgres_changes', {event: '*', schema: 'public', table: 'ubicaciones'}, p => {
+  const row = p.new; if (!row || !(row.id in IDX)) return;
+  const i = IDX[row.id];
+  if (row.datos && Object.keys(row.datos).length) SAVED[i] = row.datos; else delete SAVED[i];
+  if (i in PEND) counters(); else refresh();
+}).subscribe();
+
+/* ---------- eventos ---------- */
+
+function refresh() { compute(); if (view === 'cliente') drawCliente(); counters(); if (view === 'plaza') drawPlaza(); if (view === 'tenant') drawTenant(); if (view === 'disp') drawDisp(); }
+document.getElementById('views').onclick = e => { const b = e.target.closest('button'); if (!b) return; view = b.dataset.v; ALL = false; document.querySelectorAll('#views button').forEach(x => x.setAttribute('aria-selected', x === b)); document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view)); document.getElementById('ficha').style.display = 'none'; refresh(); };
+document.getElementById('plazas').onclick = e => { const b = e.target.closest('button'); if (!b) return; cp = b.dataset.p; ALL = false; document.getElementById('ficha').style.display = 'none'; refresh(); };
+const hit = e => { const n = e.target.closest('.nd'); if (!n) return; if (n.dataset.i) ficha(+n.dataset.i); else if (n.dataset.t) { ct = +n.dataset.t; document.querySelector('#views button[data-v=tenant]').click(); } };
+const t = document.getElementById('t');
+t.addEventListener('click', hit); t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(e); } });
+document.getElementById('tlist').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; ct = +b.dataset.t; ALL = false; refresh(); };
+document.getElementById('tpanel').addEventListener('click', e => { const z = e.target.closest('[data-rst]'); if (z) { edit(+z.dataset.rst, 'rst'); return; } if (e.target.closest('select,input,label')) return; const r = e.target.closest('.row'); if (r) ficha(+r.dataset.i); });
+document.getElementById('cq').oninput = () => { selC = null; refresh(); }; document.getElementById('cf').onchange = () => { selC = null; refresh(); };
+for (const pid of ['tpanel', 'cpanel']) {
+  const P = document.getElementById(pid);
+  P.addEventListener('change', e => { const el = e.target;
+    if (el.dataset.cf) { if (!el.value) return; EFF.filter(r => r.ck === selC).forEach(r => edit(r.id, el.dataset.cf, el.value, true)); refresh(); return; }
+    const row = el.closest('.row'); if (row && el.dataset.f) edit(+row.dataset.i, el.dataset.f, el.value); });
+  if (pid === 'cpanel') P.addEventListener('click', e => { const z = e.target.closest('[data-rst]'); if (z) { edit(+z.dataset.rst, 'rst'); return; } if (e.target.closest('select,input,label')) return; const r = e.target.closest('.row'); if (r) ficha(+r.dataset.i); });
+}
+document.getElementById('clist').onclick = e => { const b = e.target.closest('button'); if (!b) return; selC = b.dataset.k; ALL = false; refresh(); };
+{ const nc = new Set(BASE.map(r => r.ck)).size, nt = new Set(BASE.map(r => r.t).filter(t => t >= 0)).size;
+  const cnt = {plaza: plazas.length, tenant: nt, cliente: nc};
+  document.querySelectorAll('#views button').forEach(b => { if (cnt[b.dataset.v]) b.insertAdjacentHTML('beforeend', ` <span class="tn">${cnt[b.dataset.v]}</span>`); }); }
+document.getElementById('dp').innerHTML = '<option value="">Todas las plazas</option>' + plazas.map(p => `<option value="${esc(p)}">${esc(pn(p))}</option>`).join('');
+document.getElementById('dp').onchange = refresh; document.getElementById('dk').onchange = refresh;
+const dtg = e => { const r = e.target.closest('tr.dv'); if (!r || e.target.closest('a')) return; const k = r.dataset.key; dopen.has(k) ? dopen.delete(k) : dopen.add(k); drawDisp(); };
+document.getElementById('dtab').addEventListener('click', dtg);
+document.getElementById('dtab').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dtg(e); } });
+document.getElementById('x').onclick = () => document.getElementById('ficha').style.display = 'none';
+refresh();
+}
+</script>
+<div id="gate" style="position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px">
+  <form id="lf" style="background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:24px;max-width:380px;width:100%;display:grid;gap:12px">
+    <h2>Acceso de editores</h2>
+    <p class="sub" style="margin:0">Escribe tu correo autorizado y te enviaremos un enlace para entrar.</p>
+    <input id="le" type="email" required placeholder="tu@correo.com" style="font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
+    <button type="submit" style="font:600 14px Inter,sans-serif;padding:10px;border-radius:8px;border:0;background:var(--bio);color:#fff;cursor:pointer">Enviar enlace</button>
+    <p id="lm" style="margin:0;font-size:14px;color:var(--mut)"></p>
+  </form>
+</div>
+<script>
+const gate = document.getElementById('gate'), lm = document.getElementById('lm');
+let BOOTED = false, ENTERING = false;
+function showLogin(msg) { gate.style.display = 'flex'; if (msg) lm.textContent = msg; }
+document.getElementById('lf').onsubmit = async e => {
+  e.preventDefault();
+  const email = document.getElementById('le').value.trim().toLowerCase();
+  lm.textContent = 'Enviando…';
+  const {error} = await sb.auth.signInWithOtp({email, options: {emailRedirectTo: location.origin + location.pathname}});
+  lm.textContent = error ? 'No se pudo enviar: ' + error.message : 'Revisa tu correo y abre el enlace.';
+};
+async function enter(session) {
+  if (BOOTED || ENTERING) return; ENTERING = true;
+  const email = (session.user.email || '').toLowerCase();
+  const {data: ed, error: e0} = await sb.from('editores').select('nombre,email').eq('email', email).eq('activo', true).maybeSingle();
+  if (e0 || !ed) { ENTERING = false; await sb.auth.signOut(); return showLogin('Tu correo no está autorizado para editar este tablero.'); }
+  const [base, ubs] = await Promise.all([
+    sb.from('tablero_base').select('valor').eq('clave', 'tablero').single(),
+    sb.from('ubicaciones').select('id,datos')
+  ]);
+  if (base.error || ubs.error) { ENTERING = false; return showLogin('Error al cargar datos: ' + ((base.error || ubs.error).message)); }
+  const D = base.data.valor, SAVED = {}, IDX = {};
+  D.rows.forEach((r, i) => { IDX[String(r.id)] = i; });
+  for (const u of ubs.data) { const i = IDX[u.id]; if (i !== undefined && u.datos && Object.keys(u.datos).length) SAVED[i] = u.datos; }
+  BOOTED = true; gate.style.display = 'none';
+  const out = document.createElement('button');
+  out.textContent = 'Salir'; out.style.cssText = 'font:600 12.5px Inter,sans-serif;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--hair);background:var(--card);color:var(--ink);cursor:pointer';
+  out.onclick = async () => { await sb.auth.signOut(); location.reload(); };
+  document.getElementById('bar').appendChild(out);
+  startBoard(D, SAVED, {email, nombre: ed.nombre});
+}
+sb.auth.onAuthStateChange((event, session) => {
+  if (session) enter(session); else if (!BOOTED) showLogin();
+});
+</script>
+</body></html>
