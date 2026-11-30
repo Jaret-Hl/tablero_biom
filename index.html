@@ -151,6 +151,7 @@ const SB_URL = 'https://mgvauqxnyduqwjrunhtd.supabase.co';
 const SB_KEY = 'sb_publishable_BDO4PaT-L9dTUGVDNlu2qQ_dwZpeeqJ';
 const sb = supabase.createClient(SB_URL, SB_KEY);
 function startBoard(D, SAVED, ME) {
+const READONLY = ME.rol !== 'editor';
 let PEND = {};
 const TEN = D.tenants, BASE = D.rows;
 const TY = {BIO: {l: 'Biométrico', c: 'var(--bio)', u: 'equipos'}, TAB: {l: 'Tablet (kiosco)', c: 'var(--tab)', u: 'equipos'}, MOV: {l: 'Móvil (geolocalización)', c: 'var(--geo)', u: 'usuarios'}, YA: {l: 'Ya cuenta', c: 'var(--ya)', u: ''}, PEN: {l: 'Pendiente', c: 'var(--pen)', u: ''}};
@@ -321,6 +322,7 @@ function drawTenant() {
   document.getElementById('tpanel').innerHTML = h;
 }
 function edit(id, f, v, nr) {
+  if (READONLY) { refresh(); return; }
   const r = EFF[id], s = Object.assign({}, ed(id));
   if (f === 'ub') { if (v === BASE[id].ub) delete s.ub; else s.ub = v; }
   if (f === 'k') { s.k = v; s.q = v === 'MOV' ? r.h : (v === 'BIO' || v === 'TAB') ? (EFF.some(x => x.id !== id && x.dk === r.dk && !r.dk.startsWith('X') && x.k === v && x.q > 0) ? 0 : 1) : 0; }
@@ -425,7 +427,7 @@ function ficha(id) {
 }
 
 /* ---------- guardar / exportar ---------- */
-let ART = {ok: true}, DL = null;
+let ART = READONLY ? null : {ok: true}, DL = null;
 function csv() {
   const H = ['ID_UBI', 'Plaza', 'Tenant No', 'Tenant ID', 'Tenant', 'Cliente', 'Ciudad', 'Categoria colaborador', 'Ubicacion colaborador', 'Checador reporte', 'Numero reporte', 'Grupo reporte', 'Checador regla', 'Motivo regla', 'Checador final', 'Numero final', 'Unidad', 'Ajuste manual', 'HC', 'HC en sede del domicilio', 'Razones sociales en el domicilio', 'Alerta', 'Direccion'];
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
@@ -581,7 +583,7 @@ document.getElementById('lf').onsubmit = async e => {
 async function enter(session) {
   if (BOOTED || ENTERING) return; ENTERING = true;
   const email = (session.user.email || '').toLowerCase();
-  const {data: ed, error: e0} = await sb.from('editores').select('nombre,email').eq('email', email).eq('activo', true).maybeSingle();
+  const {data: ed, error: e0} = await sb.from('editores').select('nombre,email,rol').eq('email', email).eq('activo', true).maybeSingle();
   if (e0 || !ed) { ENTERING = false; await sb.auth.signOut(); return showLogin('Tu correo no está autorizado para editar este tablero.'); }
   const [base, ubs] = await Promise.all([
     sb.from('tablero_base').select('valor').eq('clave', 'tablero').single(),
@@ -596,7 +598,7 @@ async function enter(session) {
   out.textContent = 'Salir'; out.style.cssText = 'font:600 12.5px Inter,sans-serif;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--hair);background:var(--card);color:var(--ink);cursor:pointer';
   out.onclick = async () => { await sb.auth.signOut(); location.reload(); };
   document.getElementById('bar').appendChild(out);
-  startBoard(D, SAVED, {email, nombre: ed.nombre});
+  startBoard(D, SAVED, {email, nombre: ed.nombre, rol: ed.rol});
 }
 sb.auth.onAuthStateChange((event, session) => {
   if (session) enter(session); else if (!BOOTED) showLogin();
