@@ -599,6 +599,19 @@ async function enter(session) {
   out.onclick = async () => { await sb.auth.signOut(); location.reload(); };
   document.getElementById('bar').appendChild(out);
   startBoard(D, SAVED, {email, nombre: ed.nombre, rol: ed.rol});
+  const conect = document.createElement('span');
+  conect.id = 'conect'; conect.style.cssText = 'font-size:13px;color:var(--mut);align-self:center;margin-right:8px';
+  conect.textContent = 'Conectados: 1';
+  document.getElementById('bar').insertBefore(conect, out);
+  const pres = sb.channel('presencia-tablero', {config: {presence: {key: email}}});
+  pres.on('presence', {event: 'sync'}, () => {
+    const lista = Object.values(pres.presenceState()).flat().map(p => `${p.nombre} (${p.rol})`);
+    conect.textContent = `Conectados: ${lista.length}`;
+    conect.title = lista.join(', ');
+  });
+  pres.subscribe(async status => {
+    if (status === 'SUBSCRIBED') await pres.track({email, nombre: ed.nombre, rol: ed.rol, desde: new Date().toISOString()});
+  });
 }
 sb.auth.onAuthStateChange((event, session) => {
   if (session) enter(session); else if (!BOOTED) showLogin();
