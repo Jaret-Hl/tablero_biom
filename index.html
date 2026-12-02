@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Árbol de biométricos (Copy)</title>
+<title>Árbol de biométricos</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tablero de evaluación operativo, sobrio y preciso
@@ -46,6 +46,13 @@ tr.sm-L td{background:light-dark(#eefaf2,#14301f)}tr.sm-E td{background:light-da
 .ssel{min-height:34px;font-size:13px;min-width:110px}.ssel.sem-L{background:#d8f2e1;color:#1e5b36}.ssel.sem-E{background:#fbf0c4;color:#6e560a}.ssel.sem-P{background:#f8d9d4;color:#8a2c21}
 .sdate{font:14px Inter,sans-serif;min-height:34px;padding:0 8px;border-radius:8px;border:1px solid var(--hair);background:var(--card);color:var(--ink)}
 td.dom{min-width:220px;max-width:320px;font-size:12.5px}#dtab td:first-child b{white-space:nowrap}
+.clf{display:grid;grid-template-columns:110px 130px minmax(0,1fr);gap:10px;align-items:start;margin-top:12px;padding:10px 12px;border-radius:10px;background:light-dark(#eef5fb,#13283f);border:1px solid light-dark(#cfe0ef,#24364f)}
+.clf label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:600;color:light-dark(#15447f,#9fd3df)}
+.clf input{font:600 18px Outfit,Inter,sans-serif;text-align:center;letter-spacing:.08em;min-height:40px;border-radius:8px;border:1px solid var(--hair);background:var(--card);color:var(--ink)}
+.clf textarea{font:14px/1.4 Inter,sans-serif;min-height:40px;border-radius:8px;border:1px solid var(--hair);background:var(--card);color:var(--ink);padding:8px 10px;resize:vertical}
+.tlist button{flex:none}.otb{fill:#eef1f5}.otb.L{fill:#d8f2e1}.otb.E{fill:#fbf0c4}.otb.P{fill:#f8d9d4}.ott{fill:#3a4656}.ott.L{fill:#1e5b36}.ott.E{fill:#6e560a}.ott.P{fill:#8a2c21}
+.pbx{font:700 10.5px Inter,sans-serif;font-style:normal;background:#15447f;color:#fff;border-radius:4px;padding:0 5px}.obx{font:700 10px Inter,sans-serif;font-style:normal;border-radius:8px;padding:0 6px;background:#f8d9d4;color:#8a2c21}.clm{display:flex;gap:6px;align-items:center;margin-top:3px}.clm b{font:600 11px Inter,sans-serif;background:#15447f;color:#fff;border-radius:6px;padding:0 6px}.clm span{color:var(--mut)}
+@media(max-width:600px){.clf{grid-template-columns:1fr 1fr}.clf .obs{grid-column:1/-1}}
 .meta{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mut);font-size:13px;margin:10px 0 0}
 .views{display:flex;gap:6px;margin:24px 0 0;border-bottom:3px solid #15447f;flex-wrap:wrap;padding-left:4px}
 .views button{font:600 13.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;min-height:34px;padding:0 18px;border:1px solid #1c738a55;border-bottom:0;border-radius:9px 9px 0 0;background:light-dark(#e3f0f3,#12313f);color:light-dark(#15447f,#9fd3df);cursor:pointer;position:relative;top:2px;display:flex;align-items:center;gap:8px}
@@ -123,21 +130,6 @@ tr.det td{background:var(--soft);font-size:13px;color:var(--mut);padding:6px 10p
 @media(max-width:860px){.tgrid{grid-template-columns:1fr}.tlist{flex-direction:row;overflow-x:auto;padding-bottom:4px}.tlist button{min-width:220px}}
 @media(max-width:700px){.cnt{grid-template-columns:1fr}.rh{display:none}.row{grid-template-columns:1fr 1fr;}.row .n{grid-column:1/-1}.row .h{text-align:left}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
-
-.cn{position:relative}
-.cn-btn{font:600 13px Inter,sans-serif;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--hair);background:var(--card);color:var(--ink);display:flex;align-items:center;gap:8px;cursor:pointer}
-.cn-dot{width:9px;height:9px;border-radius:50%;background:#2fb36b;box-shadow:0 0 0 3px #2fb36b33;flex:none}
-.cn-pop{position:absolute;right:0;bottom:46px;width:310px;max-height:380px;overflow:auto;background:var(--card);border:1px solid var(--hair);border-radius:14px;box-shadow:0 12px 40px #0003;padding:10px;display:none;z-index:7}
-.cn-pop.on{display:block}
-.cn-h{font:600 11.5px Inter,sans-serif;color:var(--mut);padding:4px 6px 8px;text-transform:uppercase;letter-spacing:.05em}
-.cn-r{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:10px}
-.cn-r:hover{background:var(--soft)}
-.cn-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 13px Outfit,sans-serif;color:#fff;flex:none}
-.cn-n{font-weight:600;font-size:13.5px;line-height:1.3}
-.cn-s{font-size:12px;color:var(--mut);word-break:break-all}
-.cn-tag{font:600 10.5px Inter,sans-serif;padding:1px 7px;border-radius:9px;background:var(--soft);color:var(--mut);margin-left:6px;vertical-align:1px}
-.cn-tag.ed{background:#0f8a7e22;color:#0f8a7e}
-.cn-empty{font-size:13px;color:var(--mut);padding:8px 6px}
 </style></head><body>
 <header class="band">
 <div class="brand"><img src="data:image/jpeg;base64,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" alt="Grupo C&amp;H" width="64" height="73"><div><span class="bl">Grupo C&amp;H</span><h1>Proyecto de checadores</h1></div></div>
@@ -148,6 +140,7 @@ tr.det td{background:var(--soft);font-size:13px;color:var(--mut);padding:6px 10p
 <button role="tab" data-v="tenant" aria-selected="false">Por razón social (tenant)</button>
 <button role="tab" data-v="cliente" aria-selected="false">Por cliente</button>
 <button role="tab" data-v="disp" aria-selected="false">Checadores a instalar</button>
+<button role="tab" data-v="retro" aria-selected="false">Retroalimentación</button>
 </div>
 </header>
 <section class="view on" id="v-plaza">
@@ -156,7 +149,7 @@ tr.det td{background:var(--soft);font-size:13px;color:var(--mut);padding:6px 10p
 </section>
 <section class="view" id="v-tenant"><div class="band" style="padding-top:0"><div class="tgrid"><nav class="tlist" id="tlist" aria-label="Tenants"></nav><div id="tpanel"></div></div></div></section>
 <section class="view" id="v-cliente"><div class="band" style="padding-top:0">
-<div class="tools"><input type="search" id="cq" placeholder="Buscar cliente o ciudad"><select id="cf" style="max-width:260px"><option value="">Todos los clientes</option><option value="multi">En 2 o más razones sociales</option><option value="OTRA">Con personal en otra ubicación</option><option value="MIX">Con personal mixto</option><option value="d">Cambia vs reporte</option><option value="w">Con alerta</option><option value="sh">Comparte domicilio con otros clientes</option></select></div>
+<div class="tools"><input type="search" id="cq" placeholder="Buscar cliente o ciudad"><select id="cso" style="max-width:220px" aria-label="Ordenar clientes"><option value="">Ordenar por empleados</option><option value="p">Ordenar por prioridad</option><option value="o">Ordenar por orden técnico</option></select><select id="cf" style="max-width:260px"><option value="">Todos los clientes</option><option value="multi">En 2 o más razones sociales</option><option value="OTRA">Con personal en otra ubicación</option><option value="MIX">Con personal mixto</option><option value="d">Cambia vs reporte</option><option value="w">Con alerta</option><option value="sh">Comparte domicilio con otros clientes</option><option value="np">Sin prioridad asignada</option></select></div>
 <div class="tgrid" style="padding-top:4px"><nav class="tlist clist" id="clist" aria-label="Clientes"></nav><div id="cpanel"></div></div>
 </div></section>
 <section class="view" id="v-disp"><div class="band" style="padding-top:0">
@@ -164,6 +157,10 @@ tr.det td{background:var(--soft);font-size:13px;color:var(--mut);padding:6px 10p
 <div style="overflow-x:auto"><table class="stack sum2" id="dsum"></table></div>
 <div class="tools"><select id="dp" style="max-width:220px" aria-label="Plaza"></select><select id="dk" style="max-width:200px" aria-label="Tipo"><option value="">Todos los tipos</option><option value="BIO">Biométricos</option><option value="TAB">Kioscos</option><option value="MOV">Móviles</option></select><select id="ds" style="max-width:200px" aria-label="Estatus"><option value="">Todos los estatus</option><option value="L">Listos</option><option value="E">En proceso</option><option value="P">Pendientes</option></select><select id="do" style="max-width:200px" aria-label="Checador"><option value="">Existentes y nuevos</option><option value="N">Nuevos</option><option value="E">Existentes</option></select></div>
 <div style="overflow-x:auto;padding-bottom:30px"><table class="stack" id="dtab"><thead><tr><th>Equipo</th><th>Tipo</th><th class="num">Cantidad</th><th>Plaza · ciudad</th><th>Domicilio</th><th>Clientes · tenants</th><th class="num">HC</th><th>Checador</th><th>Instalación</th><th>Fecha</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+<section class="view" id="v-retro"><div class="band" style="padding-top:0">
+<div class="tools"><select id="rp" style="max-width:220px" aria-label="Plaza"></select><span id="rsum" style="color:var(--mut);font-size:14px"></span></div>
+<div style="overflow-x:auto;padding-bottom:30px"><table class="stack" id="rtab"><thead><tr><th>Plaza</th><th>Retroalimentación</th><th>Centros en tablero</th><th>Checador hoy</th><th class="num">Prioridad</th><th>Observaciones</th><th>Estatus</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 <aside id="ficha" role="dialog" aria-label="Ficha del centro"><button id="x" aria-label="Cerrar">✕</button><div id="fc"></div></aside>
 <div id="bar"><div class="msg" id="msg">Sin cambios.</div><button id="exp">Exportar CSV</button><button id="xls">Exportar Excel</button><button id="dis" disabled>Descartar</button><button id="sav" class="pri" disabled>Guardar cambios</button></div>
@@ -174,9 +171,18 @@ tr.det td{background:var(--soft);font-size:13px;color:var(--mut);padding:6px 10p
 const SB_URL = 'https://mgvauqxnyduqwjrunhtd.supabase.co';
 const SB_KEY = 'sb_publishable_BDO4PaT-L9dTUGVDNlu2qQ_dwZpeeqJ';
 const sb = supabase.createClient(SB_URL, SB_KEY);
-function startBoard(D, SAVED, ST, ME) {
+function startBoard(D, SAVED, ST, CL, ME) {
 const READONLY = ME.rol !== "editor";
-let PEND = {}, STP = {};
+let PEND = {}, STP = {}, CLP = {};
+const clOf = k => Object.assign({p: '', o: '', n: ''}, CL[k] || {}, CLP[k] || {});
+function setCl(k, f, v) {
+  if (READONLY) { refresh(); return; }
+  v = f === 'n' ? String(v).trim() : String(v).replace(/\D/g, '').slice(0, 2);
+  if (v && f !== 'n') v = v.padStart(2, '0');
+  const cur = Object.assign({}, CL[k] || {}, CLP[k] || {}); if (v) cur[f] = v; else delete cur[f];
+  if (JSON.stringify(cur) === JSON.stringify(CL[k] || {})) delete CLP[k]; else CLP[k] = cur;
+  refresh();
+}
 const TEN = D.tenants, BASE = D.rows;
 const TY = {BIO: {l: 'Biométrico', c: 'var(--bio)', u: 'equipos'}, TAB: {l: 'Tablet (kiosco)', c: 'var(--tab)', u: 'equipos'}, MOV: {l: 'Móvil (geolocalización)', c: 'var(--geo)', u: 'usuarios'}, YA: {l: 'Ya cuenta', c: 'var(--ya)', u: ''}, PEN: {l: 'Pendiente', c: 'var(--pen)', u: ''}};
 const UB = {FIJO: 'Fijo en sede', OTRA: 'Otra ubicación', MIX: 'Mixto', SD: 'Sin dato'};
@@ -239,6 +245,7 @@ function scope() {
   if (ALL) return {rs, l: 'Total general'};
   if (view === 'plaza') return {rs: rs.filter(r => r.p === cp), l: 'Plaza ' + pn(cp)};
   if (view === 'tenant') return {rs: rs.filter(r => r.t === ct), l: (ct < 0 ? '' : 'Tenant ' + TEN[ct].n + ' · ') + tname(ct)};
+  if (view === 'retro') { const ids = new Set((D.retro || []).flatMap(x => x.ids)); return {rs: rs.filter(r => ids.has(r.id)), l: 'Centros con retroalimentación'}; }
   if (view === 'disp') { const fp = document.getElementById('dp').value; return {rs: fp ? rs.filter(r => r.p === fp) : rs, l: fp ? 'Plaza ' + pn(fp) : 'Todas las plazas'}; }
   if (selC && rs.some(r => r.ck === selC)) return {rs: rs.filter(r => r.ck === selC), l: 'Cliente ' + cli(rs.find(r => r.ck === selC).c)};
   const f = clientList().flatMap(c => c.rs); return {rs: f, l: f.length === rs.length ? 'Todos los clientes' : 'Clientes filtrados (' + new Set(f.map(r => r.ck)).size + ')'};
@@ -260,8 +267,8 @@ function counters() {
   const w = rs.filter(warn).length, dr = rs.filter(diffRep).length;
   document.getElementById('meta').innerHTML = `<span>${ih('YA', 14)} Ya cuentan: ${pl(y.c, 'centro')} · ${fmt(y.hc)} HC</span>${p.c ? `<span>${ih('PEN', 14)} Pendiente: ${pl(p.c, 'centro')} · ${fmt(p.hc)} HC</span>` : ''}<span>${pl(rs.length, 'centro')} · ${fmt(rs.reduce((x, r) => x + r.h, 0))} HC</span><span>Δ ${dr} cambian vs reporte</span>${w ? `<span style="color:var(--warn)">⚠ ${w} con alerta</span>` : ''}`;
   document.getElementById('sc').onclick = () => { ALL = !ALL; counters(); };
-  const np = Object.keys(PEND).length + Object.keys(STP).length;
-  document.getElementById('msg').textContent = np ? `${np} cambio(s) sin guardar.` : (Object.keys(SAVED).length + Object.keys(ST).length ? 'Ajustes y estatus guardados.' : 'Sin cambios.');
+  const np = Object.keys(PEND).length + Object.keys(STP).length + Object.keys(CLP).length;
+  document.getElementById('msg').textContent = np ? `${np} cambio(s) sin guardar.` : (Object.keys(SAVED).length + Object.keys(ST).length + Object.keys(CL).length ? 'Ajustes y estatus guardados.' : 'Sin cambios.');
   document.getElementById('sav').disabled = !np || !ART; document.getElementById('dis').disabled = !np;
 }
 
@@ -271,7 +278,7 @@ const plazas = [...new Set(BASE.map(r => r.p))];
 let cp = plazas[0];
 const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const sumOf = rs => ({n: rs.length, hc: rs.reduce((a, r) => a + r.h, 0)});
-document.getElementById('leg').innerHTML = Object.keys(TY).map(k => `<span>${ih(k, 15)}${TY[k].l}</span>`).join('') + Object.entries(UB).slice(0, 3).map(([k, l]) => `<span><i class="ub ${k}">${l}</i></span>`).join('') + '<span class="semc L">● Listo</span><span class="semc E">● En proceso</span><span class="semc P">● Pendiente</span>';
+document.getElementById('leg').innerHTML = Object.keys(TY).map(k => `<span>${ih(k, 15)}${TY[k].l}</span>`).join('') + Object.entries(UB).slice(0, 3).map(([k, l]) => `<span><i class="ub ${k}">${l}</i></span>`).join('') + '<span class="semc L">● Listo</span><span class="semc E">● En proceso</span><span class="semc P">● Pendiente</span><span><i class="pbx">03</i> Prioridad</span><span><i class="obx P">OT05</i> Orden técnico (color = avance)</span>';
 const svg = d3.select('#t');
 const X = {pl: 0, tn: 165, lf: 443}, LW = 750, RH = 26;
 function drawPlaza() {
@@ -310,7 +317,11 @@ function drawPlaza() {
     const x = X.lf, w = warn(r);
     h += `<g class="nd leaf" tabindex="0" data-i="${r.id}"><rect class="bg" x="${x}" y="${ly - 12}" width="${LW}" height="24" rx="5" fill="${changed(r) ? 'color-mix(in srgb,var(--tab) 10%,transparent)' : 'transparent'}"/>
       ${icon(r.k, x + 12, ly)}
-      <text x="${x + 28}" y="${ly + 4}" font-size="12.5" font-weight="500" fill="var(--ink)">${esc(cut(cli(r.c), 31))}</text>
+      ${(c => { const dv = ROWDEV[r.id], sx = dv ? stOf(dv).s : '', st = dv ? stOf(dv) : null;
+        const pb = c.p ? `<rect x="${x + 25}" y="${ly - 8}" width="27" height="16" rx="4" fill="#15447f"/><text x="${x + 38.5}" y="${ly + 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">${esc(c.p)}<title>Prioridad ${esc(c.p)}</title></text>` : `<rect x="${x + 25}" y="${ly - 8}" width="27" height="16" rx="4" fill="none" stroke="var(--hair)" stroke-dasharray="2 2"/>`;
+        const ob = c.o ? `<rect x="${x + 55}" y="${ly - 8}" width="33" height="16" rx="8" class="otb ${sx}"/><text x="${x + 71.5}" y="${ly + 4}" text-anchor="middle" font-size="10" font-weight="700" class="ott ${sx}">OT${esc(c.o)}<title>Orden técnico ${esc(c.o)}${st ? ' · ' + SEM[st.s] + (st.f ? ' · ' + fdate(st.f) : '') : ''}</title></text>` : '';
+        return pb + ob; })(clOf(r.ck))}
+      <text x="${x + 93}" y="${ly + 4}" font-size="12.5" font-weight="500" fill="var(--ink)">${esc(cut(cli(r.c), 22))}<title>${esc(cli(r.c))}</title></text>
       <text x="${x + 258}" y="${ly + 4}" font-size="12" fill="var(--mut)">${esc(cut(city(r), 15))}</text>
       <text x="${x + 370}" y="${ly + 4}" font-size="12" fill="var(--mut)" font-style="italic">${esc(cut(cat(r.a), 22))}</text>
       <text x="${x + 552}" y="${ly + 4}" font-size="11" font-weight="600" fill="${r.ub === 'OTRA' ? 'var(--geo)' : r.ub === 'MIX' ? 'var(--tab)' : 'var(--mut)'}">${esc(UB[r.ub])}</text>
@@ -320,7 +331,7 @@ function drawPlaza() {
       <rect x="${x + LW - 48}" y="${ly - 9}" width="44" height="18" rx="9" fill="${TY[r.k].c}" opacity=".15"/>
       <text x="${x + LW - 26}" y="${ly + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${r.h}</text></g>`;
   }
-  h += `<g font-size="11" fill="var(--mut)"><text x="${X.lf + 28}" y="-20">Cliente</text><text x="${X.lf + 258}" y="-20">Ciudad</text><text x="${X.lf + 370}" y="-20">Categoría del colaborador</text><text x="${X.lf + 552}" y="-20">Ubicación</text><text x="${X.lf + LW - 26}" y="-20" text-anchor="middle">HC</text></g>`;
+  h += `<g font-size="11" fill="var(--mut)"><text x="${X.lf + 25}" y="-20">Prior. · OT</text><text x="${X.lf + 93}" y="-20">Cliente</text><text x="${X.lf + 258}" y="-20">Ciudad</text><text x="${X.lf + 370}" y="-20">Categoría del colaborador</text><text x="${X.lf + 552}" y="-20">Ubicación</text><text x="${X.lf + LW - 26}" y="-20" text-anchor="middle">HC</text></g>`;
   svg.html(h);
 }
 
@@ -377,19 +388,23 @@ function clientList() {
   const g = new Map();
   for (const r of rows()) { if (!g.has(r.ck)) g.set(r.ck, []); g.get(r.ck).push(r); }
   let cs = [...g.entries()].map(([k, rs]) => ({k, rs, ts: [...new Set(rs.map(r => r.t))], hc: rs.reduce((a, r) => a + r.h, 0)}));
-  cs = cs.filter(c => (!qq || (c.k + ' ' + c.rs.map(city).join(' ')).toUpperCase().includes(qq)) && (!f || (f === 'multi' ? c.ts.length > 1 : f === 'w' ? c.rs.some(warn) : f === 'd' ? c.rs.some(diffRep) : f === 'sh' ? c.rs.some(r => share(r)) : c.rs.some(r => r.ub === f))));
+  cs = cs.filter(c => (!qq || (c.k + ' ' + c.rs.map(city).join(' ')).toUpperCase().includes(qq)) && (!f || (f === 'multi' ? c.ts.length > 1 : f === 'w' ? c.rs.some(warn) : f === 'd' ? c.rs.some(diffRep) : f === 'sh' ? c.rs.some(r => share(r)) : f === 'np' ? !clOf(c.k).p : c.rs.some(r => r.ub === f))));
   cs.sort((a, b) => b.ts.length - a.ts.length || b.hc - a.hc);
   return cs;
 }
 function drawCliente() {
-  const cs = clientList().sort((a, b) => b.hc - a.hc || b.ts.length - a.ts.length);
+  const so = document.getElementById('cso').value, nz = (v) => v ? +v : 999;
+  const cs = clientList().sort(so === 'p' ? (a, b) => nz(clOf(a.k).p) - nz(clOf(b.k).p) || nz(clOf(a.k).o) - nz(clOf(b.k).o) || b.hc - a.hc
+    : so === 'o' ? (a, b) => nz(clOf(a.k).o) - nz(clOf(b.k).o) || nz(clOf(a.k).p) - nz(clOf(b.k).p) || b.hc - a.hc
+    : (a, b) => b.hc - a.hc || b.ts.length - a.ts.length);
   if (!selC || !cs.some(c => c.k === selC)) selC = cs.length ? cs[0].k : null;
-  document.getElementById('clist').innerHTML = cs.map(c => `<button role="tab" data-k="${esc(c.k)}" aria-selected="${c.k === selC}"><i>${c.hc}</i><span>${esc(cli(c.rs[0].c))}${c.rs.some(diffRep) ? ' <b class="dl">Δ</b>' : ''}</span><small>${pl(c.hc, 'empleado')} · ${c.ts.length} ${c.ts.length === 1 ? 'razón social' : 'razones sociales'}</small></button>`).join('') || '<p class="sub">Sin resultados.</p>';
+  document.getElementById('clist').innerHTML = cs.map(c => `<button role="tab" data-k="${esc(c.k)}" aria-selected="${c.k === selC}"><i>${c.hc}</i><span>${esc(cli(c.rs[0].c))}${c.rs.some(diffRep) ? ' <b class="dl">Δ</b>' : ''}</span><small>${pl(c.hc, 'empleado')} · ${c.ts.length} ${c.ts.length === 1 ? 'razón social' : 'razones sociales'}</small>${(x => x.p || x.o || x.n ? `<small class="clm">${x.p ? '<b>P' + esc(x.p) + '</b>' : ''}${x.o ? '<b>OT' + esc(x.o) + '</b>' : ''}${x.n ? '<span title="' + esc(x.n) + '">✎ obs.</span>' : ''}</small>` : '')(clOf(c.k))}</button>`).join('') || '<p class="sub">Sin resultados.</p>';
   const c = cs.find(x => x.k === selC);
   if (!c) { document.getElementById('cpanel').innerHTML = ''; return; }
   const uniq = a => [...new Set(a)], uu = uniq(c.rs.map(r => r.ub)), uk = uniq(c.rs.map(r => r.k));
   const sh = c.rs.map(share).filter(Boolean);
   let h = `<div class="thead"><div><small>Cliente · ${esc(uniq(c.rs.map(r => pn(r.p))).join(', '))}</small><h2>${esc(cli(c.rs[0].c))}</h2></div><div class="mini"><span><b>${fmt(c.hc)}</b> empleados</span><span><b>${c.ts.length}</b> ${c.ts.length === 1 ? 'razón social' : 'razones sociales'}</span><span><b>${c.rs.length}</b> ${c.rs.length === 1 ? 'centro' : 'centros'}</span></div></div>
+  ${(x => `<div class="clf"><label>Prioridad<input type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" data-cl="p" value="${esc(x.p)}" placeholder="00"></label><label>Orden técnico<input type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" data-cl="o" value="${esc(x.o)}" placeholder="00"></label><label class="obs">Observaciones<textarea data-cl="n" rows="2" placeholder="Notas del cliente, acuerdos, pendientes…">${esc(x.n)}</textarea></label></div>`)(clOf(c.k))}
   <div class="bulk"><span>Aplicar a todo el cliente:</span><label>Tipo de colaborador ${sel(UB, uu.length === 1 ? uu[0] : '', 'data-cf="ub"', uu.length > 1)}</label><label>Checador ${sel(tyOpts, uk.length === 1 ? uk[0] : '', 'data-cf="k"', uk.length > 1)}</label>${sh.length ? `<span class="shr">↔ Comparte domicilio con ${esc([...new Set(sh.flatMap(x => x.names))].join(', '))}</span>` : ''}</div>
   <div class="rh" style="margin-top:12px"><span>Plaza · ciudad · categoría</span><span>Tipo de colaborador</span><span>Tipo de checador</span><span>Número</span><span>HC</span><span></span></div>`;
   for (const t of c.ts.slice().sort((a, b) => (a < 0 ? 99 : a) - (b < 0 ? 99 : b))) {
@@ -463,6 +478,26 @@ function dcsv() {
   return '\ufeff' + [H.map(q).join(',')].concat(L).join('\r\n');
 }
 
+/* ---------- retroalimentación ---------- */
+const RT = {Kiosco: 'TAB', App: 'MOV', 'Biométrico': 'BIO'};
+function drawRetro() {
+  const fp = document.getElementById('rp').value, L = (D.retro || []).filter(x => !fp || x.p === fp);
+  const eqv = (r, t) => r.k === t || (r.k === 'YA' && ((t === 'MOV' && /APP/.test(r.ko)) || (t === 'BIO' && !/APP/.test(r.ko))));
+  document.querySelector('#rtab tbody').innerHTML = L.map(x => {
+    const rs = x.ids.map(i => EFF[i]).filter(Boolean), t = RT[x.t] || rs[0].k, ok = rs.every(r => eqv(r, t)), cl = clOf(rs[0].ck);
+    const st = x.nota ? ['E', 'Solo observación'] : x.x ? ['E', 'Por confirmar'] : ok ? ['L', 'Aplicado'] : ['P', 'Difiere del tablero'];
+    return `<tr class="cl rr" tabindex="0" data-i="${rs[0].id}"><td data-l="Plaza">${esc(pn(x.p))}<br><small style="color:var(--mut)">${esc(x.f)}</small></td>
+      <td data-l="Retroalimentación">${x.nota ? '' : ih(t, 14)} <b>${esc(x.t)}${x.n ? ' ' + x.n : ''}</b> · ${esc(x.c)}</td>
+      <td data-l="Centros en tablero">${rs.map(r => `<span class="chip" title="${esc(tname(r.t))}">${r.t < 0 ? 'S/T' : 'T' + TEN[r.t].n}</span>${esc(cli(r.c))} · ${r.h} HC`).join('<br>')}</td>
+      <td data-l="Checador hoy">${rs.map(r => `${ih(r.k, 13)} ${esc(TY[r.k].l)}${(r.k === 'BIO' || r.k === 'TAB' || r.k === 'MOV') && r.q ? ' ×' + r.q : (r.k === 'BIO' || r.k === 'TAB') ? ' · comparte' : ''}`).join('<br>')}</td>
+      <td class="num" data-l="Prioridad">${x.pr ? `<i class="pbx">${esc(x.pr)}</i>` : '—'}${cl.p !== x.pr ? `<br><small style="color:var(--warn)">tablero: ${esc(cl.p || '—')}</small>` : ''}</td>
+      <td data-l="Observaciones">${esc(x.o)}${x.x ? `<br><b style="color:#93720a">${esc(x.x)}</b>` : ''}</td>
+      <td data-l="Estatus"><span class="semc ${st[0]}">● ${st[1]}</span></td></tr>`;
+  }).join('') || '<tr><td colspan="7">Sin retroalimentación para esta plaza.</td></tr>';
+  const a = L.length, ap = L.filter(x => x.nota || !x.x && x.ids.map(i => EFF[i]).every(r => eqv(r, RT[x.t] || r.k))).length;
+  document.getElementById('rsum').textContent = a ? `${ap} de ${a} líneas aplicadas en el tablero.` : '';
+}
+
 /* ---------- ficha ---------- */
 function ficha(id) {
   const r = cur(BASE[id]);
@@ -470,6 +505,7 @@ function ficha(id) {
   document.getElementById('fc').innerHTML = `<h3>${esc(cli(r.c))}</h3><dl>
   <dt>Checador</dt><dd>${ih(r.k, 15)} ${esc(TY[r.k].l)}${r.q && TY[r.k].u ? ' · ' + r.q + ' ' + TY[r.k].u : ((r.k === 'BIO' || r.k === 'TAB') ? ' · comparte equipo del domicilio' : '')}${r.ov ? ' <i>(ajuste manual)</i>' : ''}</dd>
   ${ROWDEV[id] ? `<dt>Instalación</dt><dd>${semChip(ROWDEV[id])} · equipo ${esc(ROWDEV[id].id)}</dd>` : ''}
+  ${(x => x.p || x.o || x.n ? `<dt>Cliente</dt><dd>${x.p ? 'Prioridad <b>' + esc(x.p) + '</b>' : ''}${x.p && x.o ? ' · ' : ''}${x.o ? 'Orden técnico <b>' + esc(x.o) + '</b>' : ''}${x.n ? '<br><small>' + esc(x.n) + '</small>' : ''}</dd>` : '')(clOf(r.ck))}
   <dt>Regla</dt><dd>${esc(r.why)}</dd>
   <dt>Reporte</dt><dd>${esc(TY[BASE[id].k].l)}${BASE[id].g ? ' · ' + esc(BASE[id].g) : ''}${BASE[id].q && TY[BASE[id].k].u ? ' · ' + BASE[id].q + ' ' + TY[BASE[id].k].u : ''}</dd>
   <dt>Colaboradores</dt><dd>${r.h} · ${esc(cat(r.a))}</dd>
@@ -487,9 +523,9 @@ function ficha(id) {
 /* ---------- guardar / exportar ---------- */
 let ART = READONLY ? null : {ok: true}, DL = null;
 function csv() {
-  const H = ['ID_UBI', 'Plaza', 'Tenant No', 'Tenant ID', 'Tenant', 'Cliente', 'Ciudad', 'Categoria colaborador', 'Ubicacion colaborador', 'Checador reporte', 'Numero reporte', 'Grupo reporte', 'Checador regla', 'Motivo regla', 'Checador final', 'Numero final', 'Unidad', 'Ajuste manual', 'HC', 'HC en sede del domicilio', 'Razones sociales en el domicilio', 'Alerta', 'Direccion'];
+  const H = ['ID_UBI', 'Plaza', 'Tenant No', 'Tenant ID', 'Tenant', 'Cliente', 'Ciudad', 'Categoria colaborador', 'Ubicacion colaborador', 'Checador reporte', 'Numero reporte', 'Grupo reporte', 'Checador regla', 'Motivo regla', 'Checador final', 'Numero final', 'Unidad', 'Ajuste manual', 'HC', 'HC en sede del domicilio', 'Razones sociales en el domicilio', 'Alerta', 'Direccion', 'Prioridad cliente', 'Orden tecnico', 'Observaciones cliente'];
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const L = rows().map(r => [r.u, pn(r.p), r.t < 0 ? '' : TEN[r.t].n, r.t < 0 ? '' : TEN[r.t].id, tname(r.t), r.c, city(r), r.a, UB[r.ub], TY[BASE[r.id].k].l, BASE[r.id].q, r.g, TY[r.rk].l, r.why, TY[r.k].l, r.q, TY[r.k].u, r.ov ? 'SI' : '', r.h, r.dhc, r.dts, warn(r), r.d].map(q).join(','));
+  const L = rows().map(r => [r.u, pn(r.p), r.t < 0 ? '' : TEN[r.t].n, r.t < 0 ? '' : TEN[r.t].id, tname(r.t), r.c, city(r), r.a, UB[r.ub], TY[BASE[r.id].k].l, BASE[r.id].q, r.g, TY[r.rk].l, r.why, TY[r.k].l, r.q, TY[r.k].u, r.ov ? 'SI' : '', r.h, r.dhc, r.dts, warn(r), r.d, clOf(r.ck).p, clOf(r.ck).o, clOf(r.ck).n].map(q).join(','));
   return '﻿' + [H.map(q).join(',')].concat(L).join('\r\n');
 }
 async function saveFile(filename, data) {
@@ -506,7 +542,7 @@ function buildXlsx() {
     ['Regla de asignación'], ['1', 'Ya cuenta con checador según el reporte → se respeta'], ['2', 'Sin domicilio en el reporte → Pendiente'], ['3', 'Tipo de colaborador "Otra ubicación" → Móvil (geolocalización), un usuario por colaborador'], ['4', 'En sede: se suman los colaboradores de todas las razones sociales en el mismo domicilio (columna S). Más de 10 → Biométrico; 10 o menos → Tablet (kiosco). Un equipo por domicilio.'], ['5', 'Ajuste manual (columnas Q y R) tiene prioridad sobre la regla.'], [],
     ['Hojas'], ['CENTROS', 'Un renglón por centro. Columnas S a V y Y a Z son fórmulas que recalculan la regla; W y X son los valores del tablero al exportar; Y compara ambos.'], ['RESUMEN', 'Equipos por plaza con SUMIFS sobre CENTROS, contra el reporte original.'], ['CHECADORES', 'Equipos a instalar por domicilio y a quién cubren (valores del tablero).'], ['AJUSTES', 'Solo los centros con ajuste manual o tipo de colaborador cambiado.'], ['Semáforo', 'Estatus de instalación por dispositivo (biométrico y kiosco por domicilio; móvil por centro). Existentes = clasificados en el reporte como "ya cuenta con biométrico/app"; arrancan en Listo. Nuevos arrancan en Pendiente.']];
   const ws0 = X.utils.aoa_to_sheet(leeme); ws0['!cols'] = [{wch: 30}, {wch: 120}]; X.utils.book_append_sheet(wb, ws0, 'LEEME');
-  const H = ['ID_UBI', 'Plaza', 'Tenant No', 'Tenant ID', 'Tenant', 'Cliente', 'Ciudad', 'Categoría colaborador', 'Domicilio', 'Clave domicilio', 'Tiene domicilio', 'HC', 'Checador reporte', 'Número reporte', 'Grupo reporte', 'Tipo de colaborador', 'Ajuste checador', 'Ajuste número', 'HC en sede del domicilio', 'Checador regla', 'Checador final', 'Número final', 'Checador tablero', 'Número tablero', 'Cuadra', 'Cambia vs reporte', 'Equipo', 'Checador existente/nuevo', 'Estatus instalación', 'Fecha instalación'];
+  const H = ['ID_UBI', 'Plaza', 'Tenant No', 'Tenant ID', 'Tenant', 'Cliente', 'Ciudad', 'Categoría colaborador', 'Domicilio', 'Clave domicilio', 'Tiene domicilio', 'HC', 'Checador reporte', 'Número reporte', 'Grupo reporte', 'Tipo de colaborador', 'Ajuste checador', 'Ajuste número', 'HC en sede del domicilio', 'Checador regla', 'Checador final', 'Número final', 'Checador tablero', 'Número tablero', 'Cuadra', 'Cambia vs reporte', 'Equipo', 'Checador existente/nuevo', 'Estatus instalación', 'Fecha instalación', 'Prioridad cliente', 'Orden técnico', 'Observaciones cliente'];
   const aoa = [H];
   rs.forEach((r, i) => { const n = i + 2, b = BASE[r.id];
     aoa.push([r.u, pn(r.p), r.t < 0 ? '' : TEN[r.t].n, r.t < 0 ? '' : TEN[r.t].id, tname(r.t), r.c, city(r), r.a, r.d || '', r.dk, r.dk.startsWith('X') ? 'NO' : 'SI', r.h, TY[b.k].l, b.q, b.g || '', UB[r.ub], r.ov ? TY[r.ov.k].l : '', r.ov ? r.ov.q : '',
@@ -514,9 +550,9 @@ function buildXlsx() {
       {f: `IF(M${n}="Ya cuenta","Ya cuenta",IF(K${n}="NO","Pendiente",IF(P${n}="Otra ubicación","Móvil (geolocalización)",IF(S${n}>10,"Biométrico","Tablet (kiosco)"))))`},
       {f: `IF(Q${n}<>"",Q${n},T${n})`},
       {f: `IF(R${n}<>"",R${n},IF(U${n}="Móvil (geolocalización)",L${n},IF(AND(OR(U${n}="Biométrico",U${n}="Tablet (kiosco)"),K${n}="SI"),IF(COUNTIFS($J$2:$J$${N},J${n},$U$2:$U$${N},U${n},$R$2:$R$${N},">0")>0,0,IF(COUNTIFS($J$2:J${n},J${n},$U$2:U${n},U${n},$R$2:R${n},"")=1,1,0)),IF(OR(U${n}="Biométrico",U${n}="Tablet (kiosco)"),1,0))))`},
-      TY[r.k].l, r.q, {f: `IF(AND(U${n}=W${n},V${n}=X${n}),"OK","REVISAR")`}, {f: `IF(U${n}<>M${n},"SÍ","")`}, ...(ROWDEV[r.id] ? (st => [ROWDEV[r.id].id, ORG[st.ex], SEM[st.s], st.f ? fdate(st.f) : ''])(stOf(ROWDEV[r.id])) : ['', '', '', ''])]); });
+      TY[r.k].l, r.q, {f: `IF(AND(U${n}=W${n},V${n}=X${n}),"OK","REVISAR")`}, {f: `IF(U${n}<>M${n},"SÍ","")`}, ...(ROWDEV[r.id] ? (st => [ROWDEV[r.id].id, ORG[st.ex], SEM[st.s], st.f ? fdate(st.f) : ''])(stOf(ROWDEV[r.id])) : ['', '', '', '']), (x => x ? +x : '')(clOf(r.ck).p), (x => x ? +x : '')(clOf(r.ck).o), clOf(r.ck).n]); });
   const ws1 = X.utils.aoa_to_sheet(aoa); ws1['!cols'] = [10, 14, 8, 9, 34, 34, 16, 28, 50, 30, 9, 6, 22, 9, 10, 16, 20, 10, 12, 22, 22, 10, 22, 10, 9, 10].map(w => ({wch: w}));
-  ws1['!cols'].push(...[9, 12, 14, 12].map(w => ({wch: w}))); ws1['!autofilter'] = {ref: `A1:AD${N}`}; X.utils.book_append_sheet(wb, ws1, 'CENTROS');
+  ws1['!cols'].push(...[9, 12, 14, 12, 9, 9, 50].map(w => ({wch: w}))); ws1['!autofilter'] = {ref: `A1:AG${N}`}; X.utils.book_append_sheet(wb, ws1, 'CENTROS');
   const sm = [['Plaza', 'Biométricos', 'Kioscos', 'Usuarios móvil', 'Ya cuentan (centros)', 'Pendientes (centros)', 'Centros', 'HC', 'Biométricos en reporte', 'Usuarios móvil en reporte', 'Dispositivos', 'Listos', 'En proceso', 'Pendientes de instalar', '% listo']];
   const pls = plazas.map(pn); pls.forEach((p, i) => { const n = i + 2, c = `CENTROS!$B$2:$B$${N}`, U = `CENTROS!$U$2:$U$${N}`, V = `CENTROS!$V$2:$V$${N}`;
     sm.push([p, {f: `SUMIFS(${V},${c},A${n},${U},"Biométrico")`}, {f: `SUMIFS(${V},${c},A${n},${U},"Tablet (kiosco)")`}, {f: `SUMIFS(${V},${c},A${n},${U},"Móvil (geolocalización)")`}, {f: `COUNTIFS(${c},A${n},${U},"Ya cuenta")`}, {f: `COUNTIFS(${c},A${n},${U},"Pendiente")`}, {f: `COUNTIFS(${c},A${n})`}, {f: `SUMIFS(CENTROS!$L$2:$L$${N},${c},A${n})`}, {f: `SUMIFS(CENTROS!$N$2:$N$${N},${c},A${n},CENTROS!$M$2:$M$${N},"Biométrico")`}, {f: `SUMIFS(CENTROS!$N$2:$N$${N},${c},A${n},CENTROS!$M$2:$M$${N},"Móvil (geolocalización)")`}, ...['', 'Listo', 'En proceso', 'Pendiente'].map(sx => ({f: `COUNTIFS(CHECADORES!$H:$H,A${n},CHECADORES!$N:$N,1${sx ? `,CHECADORES!$F:$F,"${sx}"` : ''})`})), {f: `IF(K${n}=0,0,L${n}/K${n})`, z: '0%'}]); });
@@ -542,14 +578,14 @@ document.getElementById('exp').onclick = async () => {
   try { await saveFile(dv ? 'checadores_a_instalar.csv' : 'checadores_por_centro.csv', data); m.textContent = 'CSV generado.'; return; } catch (e) {}
   try { await navigator.clipboard.writeText(data); m.textContent = 'No se pudo descargar; el CSV quedó copiado al portapapeles.'; } catch (e) { m.textContent = 'No se pudo exportar desde esta vista.'; }
 };
-document.getElementById('dis').onclick = () => { PEND = {}; STP = {}; refresh(); };
+document.getElementById('dis').onclick = () => { PEND = {}; STP = {}; CLP = {}; refresh(); };
 document.getElementById('sav').onclick = async () => {
   const m = document.getElementById('msg'), btn = document.getElementById('sav');
-  const entries = Object.entries(PEND), sent = Object.entries(STP);
-  if (!entries.length && !sent.length) return;
+  const entries = Object.entries(PEND), sent = Object.entries(STP), cls = Object.entries(CLP);
+  if (!entries.length && !sent.length && !cls.length) return;
   m.textContent = 'Guardando…'; btn.disabled = true;
   try {
-    const ahora = new Date().toISOString(), upd = [], devUpd = [], hist = [], nxt = {}, nst = {};
+    const ahora = new Date().toISOString(), upd = [], devUpd = [], clUpd = [], hist = [], nxt = {}, nst = {}, ncl = {};
     for (const [idS, v] of entries) {
       const i = +idS, b = BASE[i], prev = SAVED[i] || {};
       for (const f of ['k', 'q', 'ub']) {
@@ -572,12 +608,24 @@ document.getElementById('sav').onclick = async () => {
       devUpd.push({clave: key, datos: vacio ? {} : v, actualizado_en: ahora, actualizado_por: ME.email});
       nst[key] = vacio ? null : v;
     }
+    for (const [ck, v] of cls) {
+      const prev = CL[ck] || {};
+      for (const f of ['p', 'o', 'n']) {
+        const ant = prev[f] ?? '', nue = v[f] ?? '';
+        if (ant !== nue) hist.push({ubicacion_id: 'CLI:' + ck, campo: 'cliente.' + f, valor_anterior: ant, valor_nuevo: nue, usuario_email: ME.email, creado_en: ahora});
+      }
+      const vacio = !Object.keys(v).length;
+      clUpd.push({clave: ck, datos: vacio ? {} : v, actualizado_en: ahora, actualizado_por: ME.email});
+      ncl[ck] = vacio ? null : v;
+    }
     if (upd.length) { const {error} = await sb.from('ubicaciones').upsert(upd); if (error) throw error; }
     if (devUpd.length) { const {error} = await sb.from('dispositivos').upsert(devUpd); if (error) throw error; }
+    if (clUpd.length) { const {error} = await sb.from('clientes').upsert(clUpd); if (error) throw error; }
     if (hist.length) { const {error} = await sb.from('ediciones').insert(hist); if (error) throw error; }
     for (const [i, v] of Object.entries(nxt)) { if (v) SAVED[i] = v; else delete SAVED[i]; }
     for (const [k, v] of Object.entries(nst)) { if (v) ST[k] = v; else delete ST[k]; }
-    PEND = {}; STP = {}; refresh(); m.textContent = 'Cambios guardados.';
+    for (const [k, v] of Object.entries(ncl)) { if (v) CL[k] = v; else delete CL[k]; }
+    PEND = {}; STP = {}; CLP = {}; refresh(); m.textContent = 'Cambios guardados.';
   } catch (e) { m.textContent = 'No se pudo guardar: ' + (e.message || e); btn.disabled = false; }
 };
 
@@ -593,6 +641,7 @@ async function loadHist(i) {
 }
 
 const IDX = {}; BASE.forEach((b, i) => { IDX[String(b.id)] = i; });
+const CKS = {};
 sb.channel('checadores-ub').on('postgres_changes', {event: '*', schema: 'public', table: 'ubicaciones'}, p => {
   const row = p.new; if (!row || !(row.id in IDX)) return;
   const i = IDX[row.id];
@@ -604,10 +653,15 @@ sb.channel('checadores-dev').on('postgres_changes', {event: '*', schema: 'public
   if (row.datos && Object.keys(row.datos).length) ST[row.clave] = row.datos; else delete ST[row.clave];
   if (row.clave in STP) counters(); else refresh();
 }).subscribe();
+sb.channel('checadores-cli').on('postgres_changes', {event: '*', schema: 'public', table: 'clientes'}, p => {
+  const row = p.new; if (!row || !row.clave) return;
+  if (row.datos && Object.keys(row.datos).length) CL[row.clave] = row.datos; else delete CL[row.clave];
+  if (row.clave in CLP) counters(); else refresh();
+}).subscribe();
 
 /* ---------- eventos ---------- */
 
-function refresh() { compute(); devices(); if (view === 'cliente') drawCliente(); counters(); if (view === 'plaza') drawPlaza(); if (view === 'tenant') drawTenant(); if (view === 'disp') drawDisp(); }
+function refresh() { compute(); devices(); if (view === 'cliente') drawCliente(); counters(); if (view === 'plaza') drawPlaza(); if (view === 'tenant') drawTenant(); if (view === 'disp') drawDisp(); if (view === 'retro') drawRetro(); }
 document.getElementById('views').onclick = e => { const b = e.target.closest('button'); if (!b) return; view = b.dataset.v; ALL = false; document.querySelectorAll('#views button').forEach(x => x.setAttribute('aria-selected', x === b)); document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view)); document.getElementById('ficha').style.display = 'none'; refresh(); };
 document.getElementById('plazas').onclick = e => { const b = e.target.closest('button'); if (!b) return; cp = b.dataset.p; ALL = false; document.getElementById('ficha').style.display = 'none'; refresh(); };
 const hit = e => { const n = e.target.closest('.nd'); if (!n) return; if (n.dataset.i) ficha(+n.dataset.i); else if (n.dataset.t) { ct = +n.dataset.t; document.querySelector('#views button[data-v=tenant]').click(); } };
@@ -615,10 +669,12 @@ const t = document.getElementById('t');
 t.addEventListener('click', hit); t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(e); } });
 document.getElementById('tlist').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; ct = +b.dataset.t; ALL = false; refresh(); };
 document.getElementById('tpanel').addEventListener('click', e => { const z = e.target.closest('[data-rst]'); if (z) { edit(+z.dataset.rst, 'rst'); return; } if (e.target.closest('select,input,label')) return; const r = e.target.closest('.row'); if (r) ficha(+r.dataset.i); });
-document.getElementById('cq').oninput = () => { selC = null; refresh(); }; document.getElementById('cf').onchange = () => { selC = null; refresh(); };
+document.getElementById('cq').oninput = () => { selC = null; refresh(); }; document.getElementById('cso').onchange = () => refresh();
+document.getElementById('cpanel').addEventListener('input', e => { const el = e.target; if (el.dataset.cl === 'p' || el.dataset.cl === 'o') el.value = el.value.replace(/\D/g, '').slice(0, 2); }); document.getElementById('cf').onchange = () => { selC = null; refresh(); };
 for (const pid of ['tpanel', 'cpanel']) {
   const P = document.getElementById(pid);
   P.addEventListener('change', e => { const el = e.target;
+    if (el.dataset.cl) { setCl(selC, el.dataset.cl, el.value); return; }
     if (el.dataset.cf) { if (!el.value) return; EFF.filter(r => r.ck === selC).forEach(r => edit(r.id, el.dataset.cf, el.value, true)); refresh(); return; }
     const row = el.closest('.row'); if (row && el.dataset.f) edit(+row.dataset.i, el.dataset.f, el.value); });
   if (pid === 'cpanel') P.addEventListener('click', e => { const z = e.target.closest('[data-rst]'); if (z) { edit(+z.dataset.rst, 'rst'); return; } if (e.target.closest('select,input,label')) return; const r = e.target.closest('.row'); if (r) ficha(+r.dataset.i); });
@@ -633,7 +689,12 @@ document.getElementById('dtab').addEventListener('change', e => { const el = e.t
 const dtg = e => { const r = e.target.closest('tr.dv'); if (!r || e.target.closest('a,select,input')) return; const k = r.dataset.key; dopen.has(k) ? dopen.delete(k) : dopen.add(k); drawDisp(); };
 document.getElementById('dtab').addEventListener('click', dtg);
 document.getElementById('dtab').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dtg(e); } });
+document.getElementById('rp').innerHTML = '<option value="">Todas las plazas</option>' + [...new Set((D.retro || []).map(x => x.p))].map(p => `<option value="${esc(p)}">${esc(pn(p))}</option>`).join('');
+document.getElementById('rp').onchange = refresh;
+document.getElementById('rtab').addEventListener('click', e => { const r = e.target.closest('tr.rr'); if (r) ficha(+r.dataset.i); });
 document.getElementById('x').onclick = () => document.getElementById('ficha').style.display = 'none';
+document.getElementById('rp').innerHTML = '<option value="">Todas las plazas</option>' + plazas.map(p => `<option value="${esc(p)}">${esc(pn(p))}</option>`).join('');
+if (!document.getElementById('cso').onchange) document.getElementById('cso').onchange = refresh;
 refresh();
 }
 </script>
@@ -662,22 +723,24 @@ async function enter(session) {
   const email = (session.user.email || '').toLowerCase();
   const {data: ed, error: e0} = await sb.from('editores').select('nombre,email,rol').eq('email', email).eq('activo', true).maybeSingle();
   if (e0 || !ed) { ENTERING = false; await sb.auth.signOut(); return showLogin('Tu correo no está autorizado para editar este tablero.'); }
-  const [base, ubs, disp] = await Promise.all([
+  const [base, ubs, disp, cli] = await Promise.all([
     sb.from('tablero_base').select('valor').eq('clave', 'tablero').single(),
     sb.from('ubicaciones').select('id,datos'),
-    sb.from('dispositivos').select('clave,datos')
+    sb.from('dispositivos').select('clave,datos'),
+    sb.from('clientes').select('clave,datos')
   ]);
-  if (base.error || ubs.error || disp.error) { ENTERING = false; return showLogin('Error al cargar datos: ' + ((base.error || ubs.error || disp.error).message)); }
+  if (base.error || ubs.error || disp.error || cli.error) { ENTERING = false; return showLogin('Error al cargar datos: ' + ((base.error || ubs.error || disp.error || cli.error).message)); }
   const D = base.data.valor, SAVED = {}, IDX = {};
   D.rows.forEach((r, i) => { IDX[String(r.id)] = i; });
   for (const u of ubs.data) { const i = IDX[u.id]; if (i !== undefined && u.datos && Object.keys(u.datos).length) SAVED[i] = u.datos; }
   const ST = {}; for (const d of disp.data) if (d.datos && Object.keys(d.datos).length) ST[d.clave] = d.datos;
+  const CL = {}; for (const c of cli.data) if (c.datos && Object.keys(c.datos).length) CL[c.clave] = c.datos;
   BOOTED = true; gate.style.display = 'none';
   const out = document.createElement('button');
   out.textContent = 'Salir'; out.style.cssText = 'font:600 12.5px Inter,sans-serif;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--hair);background:var(--card);color:var(--ink);cursor:pointer';
   out.onclick = async () => { await sb.auth.signOut(); location.reload(); };
   document.getElementById('bar').appendChild(out);
-  startBoard(D, SAVED, ST, {email, nombre: ed.nombre, rol: ed.rol});
+  startBoard(D, SAVED, ST, CL, {email, nombre: ed.nombre, rol: ed.rol});
   const conWrap = document.createElement('div'); conWrap.className = 'cn';
   conWrap.innerHTML = '<button class="cn-btn" id="conect" aria-expanded="false"><span class="cn-dot"></span><span id="conect-n">Conectados</span></button><div class="cn-pop" id="conect-pop" role="dialog" aria-label="Personas conectadas"></div>';
   document.getElementById('bar').insertBefore(conWrap, out);
