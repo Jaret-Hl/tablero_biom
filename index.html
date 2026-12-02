@@ -440,9 +440,9 @@ function devices() {
   const m = new Map();
   for (const r of EFF) {
     let k = r.k, ex = false, key;
-    if (k === 'YA') { ex = true; k = /APP/.test(r.ko) ? 'MOV' : 'BIO'; key = 'Y|' + (k === 'MOV' ? 'r' + r.id : r.dk) + '#' + k; }
+    if (k === 'YA') { ex = true; k = /APP/.test(r.ko) ? 'MOV' : 'BIO'; key = 'Y|' + (k === 'MOV' ? 'r' + r.dbid : r.dk) + '#' + k; }
     else if (k === 'BIO' || k === 'TAB') key = 'D|' + r.dk + '#' + k;
-    else if (k === 'MOV') key = 'M|' + r.id;
+    else if (k === 'MOV') key = 'M|' + r.dbid;
     else continue;
     if (!m.has(key)) m.set(key, {key, k, ex, rs: []}); m.get(key).rs.push(r);
   }
@@ -605,10 +605,10 @@ document.getElementById('sav').onclick = async () => {
       const i = +idS, b = BASE[i], prev = SAVED[i] || {};
       for (const f of ['k', 'q', 'ub']) {
         const ant = prev[f] ?? b[f], nue = v[f] ?? b[f];
-        if (ant !== nue) hist.push({ubicacion_id: String(b.id), campo: f, valor_anterior: ant, valor_nuevo: nue, usuario_email: ME.email, creado_en: ahora});
+        if (ant !== nue) hist.push({ubicacion_id: b.dbid, campo: f, valor_anterior: ant, valor_nuevo: nue, usuario_email: ME.email, creado_en: ahora});
       }
       const igual = v.k === b.k && v.q === b.q && v.ub === b.ub;
-      upd.push({id: String(b.id), datos: igual ? {} : v, actualizado_en: ahora, actualizado_por: ME.email});
+      upd.push({id: b.dbid, plaza: b.p, datos: igual ? {} : v, actualizado_en: ahora, actualizado_por: ME.email});
       nxt[i] = igual ? null : v;
     }
     for (const [key, v] of sent) {
@@ -620,7 +620,7 @@ document.getElementById('sav').onclick = async () => {
         if (ant !== nue) hist.push({ubicacion_id: 'DEV:' + key, campo: 'instalacion.' + f, valor_anterior: ant ?? null, valor_nuevo: nue ?? null, usuario_email: ME.email, creado_en: ahora});
       }
       const vacio = !Object.keys(v).length;
-      devUpd.push({clave: key, datos: vacio ? {} : v, actualizado_en: ahora, actualizado_por: ME.email});
+      devUpd.push({clave: key, plaza: d ? d.p : null, datos: vacio ? {} : v, actualizado_en: ahora, actualizado_por: ME.email});
       nst[key] = vacio ? null : v;
     }
     for (const [ck, v] of cls) {
@@ -648,14 +648,14 @@ async function loadHist(i) {
   let box = document.getElementById('hist');
   if (!box) { box = document.createElement('div'); box.id = 'hist'; box.style.cssText = 'margin-top:16px;font-size:13px'; document.getElementById('ficha').appendChild(box); }
   box.textContent = 'Cargando historial…';
-  const {data, error} = await sb.from('ediciones').select('*').eq('ubicacion_id', String(BASE[i].id)).order('creado_en', {ascending: false}).limit(50);
+  const {data, error} = await sb.from('ediciones').select('*').eq('ubicacion_id', BASE[i].dbid).order('creado_en', {ascending: false}).limit(50);
   if (error) { box.textContent = 'No se pudo cargar el historial.'; return; }
   box.innerHTML = '<b>Historial de movimientos</b>' + (data.length
     ? '<ul>' + data.map(h => `<li>${esc(new Date(h.creado_en).toLocaleString('es-MX'))} · ${esc(h.usuario_email)} · ${esc(h.campo)}: ${esc(JSON.stringify(h.valor_anterior))} → ${esc(JSON.stringify(h.valor_nuevo))}</li>`).join('') + '</ul>'
     : '<p>Sin movimientos.</p>');
 }
 
-const IDX = {}; BASE.forEach((b, i) => { IDX[String(b.id)] = i; });
+const IDX = {}; BASE.forEach((b, i) => { IDX[b.dbid] = i; });
 const CKS = {};
 sb.channel('checadores-ub').on('postgres_changes', {event: '*', schema: 'public', table: 'ubicaciones'}, p => {
   const row = p.new; if (!row || !(row.id in IDX)) return;
@@ -738,15 +738,24 @@ async function enter(session) {
   const email = (session.user.email || '').toLowerCase();
   const {data: ed, error: e0} = await sb.from('editores').select('nombre,email,rol').eq('email', email).eq('activo', true).maybeSingle();
   if (e0 || !ed) { ENTERING = false; await sb.auth.signOut(); return showLogin('Tu correo no está autorizado para editar este tablero.'); }
-  const [base, ubs, disp, cli] = await Promise.all([
-    sb.from('tablero_base').select('valor').eq('clave', 'tablero').single(),
+  const [ten, cen, ret, ubs, disp, cli] = await Promise.all([
+    sb.from('tablero_base').select('valor').eq('clave', 'tenants').single(),
+    sb.from('centros_base').select('id,valor'),
+    sb.from('retro_base').select('plaza,valor'),
     sb.from('ubicaciones').select('id,datos'),
     sb.from('dispositivos').select('clave,datos'),
     sb.from('clientes').select('clave,datos')
   ]);
-  if (base.error || ubs.error || disp.error || cli.error) { ENTERING = false; return showLogin('Error al cargar datos: ' + ((base.error || ubs.error || disp.error || cli.error).message)); }
-  const D = base.data.valor, SAVED = {}, IDX = {};
-  D.rows.forEach((r, i) => { IDX[String(r.id)] = i; });
+  const errs = [ten, cen, ret, ubs, disp, cli].map(x => x.error).filter(Boolean);
+  if (errs.length) { ENTERING = false; return showLogin('Error al cargar datos: ' + errs[0].message); }
+  const orden = cen.data.slice().sort((x, y) => +x.id - +y.id);
+  const rowsL = orden.map((c, pos) => Object.assign({}, c.valor, {id: pos, dbid: String(c.id)}));
+  const mapDb = {}; rowsL.forEach(r => { mapDb[r.dbid] = r.id; });
+  const retroL = [];
+  for (const x of ret.data) for (const it of (x.valor || [])) retroL.push(Object.assign({}, it, {ids: (it.ids || []).map(o => mapDb[String(o)]).filter(v => v !== undefined)}));
+  const D = {tenants: ten.data.valor, rows: rowsL, retro: retroL};
+  const SAVED = {}, IDX = {};
+  rowsL.forEach(r => { IDX[r.dbid] = r.id; });
   for (const u of ubs.data) { const i = IDX[u.id]; if (i !== undefined && u.datos && Object.keys(u.datos).length) SAVED[i] = u.datos; }
   const ST = {}; for (const d of disp.data) if (d.datos && Object.keys(d.datos).length) ST[d.clave] = d.datos;
   const CL = {}; for (const c of cli.data) if (c.datos && Object.keys(c.datos).length) CL[c.clave] = c.datos;
